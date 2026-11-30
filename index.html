@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-a3KcLludN8l5MiEoZH3UjSPrLku0SsK2mlMxE80vJm8=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.ytimg.com https://*.ggpht.com https://*.googleusercontent.com; connect-src 'self' https://www.googleapis.com/youtube/v3/ https://www.googleapis.com/drive/v3/ https://www.googleapis.com/upload/drive/v3/ https://musicbrainz.org/ws/2/ https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/ https://www.youtube.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZfeTDFr3vqB7o4S101j2Fj0OhYnyAOJjKg8L+/q5Zro=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.ytimg.com https://*.ggpht.com https://*.googleusercontent.com; connect-src 'self' https://www.googleapis.com/youtube/v3/ https://www.googleapis.com/drive/v3/ https://www.googleapis.com/upload/drive/v3/ https://musicbrainz.org/ws/2/ https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/ https://www.youtube.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>North Star</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -603,6 +603,11 @@ details.sgrp[open] > summary { color: var(--accent); }
 .jk-more[hidden] { display: none; }
 .jk-ctl.open { flex-wrap: wrap !important; }
 .jk .jk-cost[hidden] { display: none; }
+.act-btn.fav svg path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.act-btn.fav[aria-pressed="true"] { color: #E5484D; }
+.act-btn.fav[aria-pressed="true"] svg path { fill: currentColor; }
+.vid.isfav .sub::before { content: "\2665  "; color: #E5484D; }
+.vid.opened .thumb img { opacity: .72; }
 </style>
 </head>
 <body>
@@ -662,7 +667,7 @@ details.sgrp[open] > summary { color: var(--accent); }
       <button class="chip" id="sortBtn" type="button" aria-pressed="false">For you</button>
       <button class="chip" id="hideSeenBtn" type="button" aria-pressed="false">Hide watched</button>
     </div>
-    <div class="qf" id="qf" hidden><button class="chip" id="qfShort" type="button" aria-pressed="false">Under 10 min</button><button class="chip" id="qfLong" type="button" aria-pressed="false">Over 30 min</button></div>
+    <div class="qf" id="qf" hidden><button class="chip" id="qfShort" type="button" aria-pressed="false">Under 10 min</button><button class="chip" id="qfLong" type="button" aria-pressed="false">Over 30 min</button><button class="chip" id="qfFav" type="button" aria-pressed="false">&#9829; Favorites</button></div>
     <div class="status" id="status" role="status"></div>
     <div id="digestBox" hidden></div>
     <div id="tasteBox" hidden></div>
@@ -790,6 +795,7 @@ details.sgrp[open] > summary { color: var(--accent); }
     <div class="field"><label id="fontLbl">Polaroid font</label><div class="hint">Changes the titles on the cards. Follows you to your other devices when sync is on.</div>
       <div class="font-pick"><button class="font-btn" id="fontBtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="fontLbl fontBtn"></button><div class="font-list" id="fontList" role="listbox" aria-labelledby="fontLbl" hidden></div></div>
       <div class="font-prev" aria-hidden="true"><i></i><div class="title" id="fontPrevT">A sample video title on a Polaroid</div><small>Channel name · 2 hours ago</small></div></div>
+    <label class="check"><input type="checkbox" id="favFirst" checked> Show favorite channels first within each day (tap the heart on a card to add one)</label>
     <label class="check"><input type="checkbox" id="openInApp"> Use the direct app link (may show an "Open in YouTube?" prompt)</label>
     <label class="check"><input type="checkbox" id="sway" checked> Cards swing when you scroll</label>
     <label class="check"><input type="checkbox" id="lightMode"> Light mode: no swing, flat shadows, fewer cards drawn at once (turns on by itself after a crash)</label>
@@ -910,7 +916,7 @@ details.sgrp[open] > summary { color: var(--accent); }
   var mutedCh = load("sf_mutedCh", {});
   var model = load("sf_model", { ch: {}, cat: {}, w: {}, n: 0 });
   var shown = load("sf_shown", {});
-  var hideSeen = load("sf_hideSeen", false), kept = {};
+  var hideSeen = load("sf_hideSeen", false), kept = {}, favCh = load("sf_favCh", {}), favOnly = load("sf_favOnly", false);
   var tab = load("sf_tab", "subs"); if (tab === "chan") tab = "srch";
   var discFind = false;
   var sortMode = load("sf_sort", "new");
@@ -1259,7 +1265,7 @@ details.sgrp[open] > summary { color: var(--accent); }
         t.appendChild(el("span", null, o.title)); if (o.dur) t.appendChild(el("small", null, fmtDur(o.dur)));
         t.addEventListener("click", function (ev) {
           ev.preventDefault(); ev.stopPropagation();
-          if (!seen[o.id]) learn(o, 1); mark(o.id, true, o === ld ? a : null); t.classList.add("seen");
+          mark(o.id, true, o === ld ? a : null, true); t.classList.add("seen");
           if (!deskPlay(null, o)) window.location.href = videoHref(o.id);
         });
         ul.appendChild(t);
@@ -3062,7 +3068,7 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
   // ---------- pull to refresh (Subs) ----------
   (function () {
     var y0 = null, pulled = 0, ptr = $("ptr");
-    document.addEventListener("touchstart", function (e) { y0 = (tab === "subs" && !LAND.matches && window.scrollY <= 0 && e.touches.length === 1 && !document.body.classList.contains("shOn")) ? e.touches[0].clientY : null; pulled = 0; }, { passive: true });
+    document.addEventListener("touchstart", function (e) { y0 = ((tab === "subs" || (tab === "disc" && !discFind)) && !LAND.matches && window.scrollY <= 0 && e.touches.length === 1 && !document.body.classList.contains("shOn")) ? e.touches[0].clientY : null; pulled = 0; }, { passive: true });
     document.addEventListener("touchmove", function (e) {
       if (y0 == null) return; pulled = e.touches[0].clientY - y0;
       if (window.scrollY > 0) { y0 = null; ptr.hidden = true; return; }
@@ -3072,7 +3078,7 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
   })();
 
   // ---------- backup ----------
-  var BK_KEYS = ["sf_slop", "sf_jkb", "sf_tasteSeen", "sf_visit", "sf_folSort", "sf_folRev", "sf_cfg", "sf_subs", "sf_seen", "sf_hidden", "sf_mutedCh", "sf_model", "sf_chTags", "sf_jb", "sf_jbl", "sf_shorts", "sf_shch", "sf_rec", "sf_recNo", "sf_recYes", "sf_seeds", "sf_later", "sf_sh", "sf_unf", "sf_dboost", "sf_chTheme", "sf_tset", "sf_tags"];
+  var BK_KEYS = ["sf_favCh", "sf_slop", "sf_jkb", "sf_tasteSeen", "sf_visit", "sf_folSort", "sf_folRev", "sf_cfg", "sf_subs", "sf_seen", "sf_hidden", "sf_mutedCh", "sf_model", "sf_chTags", "sf_jb", "sf_jbl", "sf_shorts", "sf_shch", "sf_rec", "sf_recNo", "sf_recYes", "sf_seeds", "sf_later", "sf_sh", "sf_unf", "sf_dboost", "sf_chTheme", "sf_tset", "sf_tags"];
   function bkMake() {
     var data = {};
     BK_KEYS.forEach(function (k) { var raw = localStorage.getItem(k); if (raw == null) return; try { data[k] = JSON.parse(raw); } catch (e) {} });
@@ -3406,6 +3412,7 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
     return (cfg.openInApp ? "youtube://www.youtube.com/watch?v=" : "https://www.youtube.com/watch?v=") + encodeURIComponent(id);
   }
 
+  var HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg>';
   var CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   var CROSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M6 6l12 12M18 6L6 18"/></svg>';
 
@@ -3434,7 +3441,7 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
   }
 
   function row(v) {
-    var a = el("a", "vid" + (seen[v.id] ? " seen" : ""));
+    var a = el("a", "vid" + (seen[v.id] === 1 ? " seen" : seen[v.id] ? " opened" : ""));
     a.href = videoHref(v.id);
     a.rel = "noopener";
     a.setAttribute("data-id", v.id); a._v = v;
@@ -3444,8 +3451,7 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
     a.style.setProperty("--k", String(0.7 + (h % 7) * 0.1));
     a.addEventListener("click", function (ev) {
       if (holdFired) { holdFired = false; ev.preventDefault(); return; }
-      if (!seen[v.id]) learn(v, 1);
-      mark(v.id, true, a);
+      mark(v.id, true, a, true);
       deskPlay(ev, v);
     });
     attachHold(a, v);
@@ -3476,12 +3482,13 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
     var b = el("button", "act-btn seen-toggle");
     b.type = "button"; b.innerHTML = CHECK;
     b.setAttribute("aria-label", "Mark watched");
-    b.setAttribute("aria-pressed", String(!!seen[v.id]));
+    b.setAttribute("aria-pressed", String(seen[v.id] === 1));
     b.addEventListener("click", function (ev) {
       ev.preventDefault(); ev.stopPropagation();
-      var turningOn = !seen[v.id], d = turningOn ? stampFx(a, b, "keep") : 0;
-      mark(v.id, !seen[v.id], a);
-      b.setAttribute("aria-pressed", String(!!seen[v.id]));
+      var turningOn = seen[v.id] !== 1, d = turningOn ? stampFx(a, b, "keep") : 0;
+      if (turningOn) learn(v, 1);
+      mark(v.id, turningOn, a);
+      b.setAttribute("aria-pressed", String(seen[v.id] === 1));
       if (seen[v.id]) kept[v.id] = 1; else delete kept[v.id];
     });
     var x = el("button", "act-btn");
@@ -3499,6 +3506,21 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
       });
     });
     acts.appendChild(b); acts.appendChild(x);
+    if (tab === "subs" || tab === "follow") {
+      var fk = v.sid || v.chId, hb = el("button", "act-btn fav"); hb.type = "button"; hb.innerHTML = HEART; hb.setAttribute("data-ch", fk);
+      hb.setAttribute("aria-label", "Favorite channel " + v.channel); hb.setAttribute("aria-pressed", String(!!favCh[fk]));
+      hb.addEventListener("click", function (ev) {
+        ev.preventDefault(); ev.stopPropagation();
+        if (favCh[fk]) delete favCh[fk]; else favCh[fk] = 1; save("sf_favCh", favCh);
+        if (favOnly) { render(); return; }
+        Array.prototype.forEach.call(document.querySelectorAll(".vid"), function (c) {
+          var cv = c._v; if (!cv || (cv.sid || cv.chId) !== fk) return;
+          var h2 = c.querySelector(".act-btn.fav"); if (h2) h2.setAttribute("aria-pressed", String(!!favCh[fk])); c.classList.toggle("isfav", !!favCh[fk]);
+        });
+        toast(favCh[fk] ? v.channel + " is a favorite." + (cfg.favFirst !== false ? " Its videos come first each day." : "") : v.channel + " is no longer a favorite.", null, null);
+      });
+      acts.appendChild(hb); if (favCh[fk]) a.classList.add("isfav");
+    }
     if ((tab === "disc" && v.topic) || tab === "srch") {
       var mo = el("button", "act-btn"); mo.type = "button"; mo.setAttribute("aria-label", "More options");
       mo.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>';
@@ -3543,7 +3565,7 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
     $("sortBtn").hidden = isDisc;
     $("sortBtn").textContent = SORTS[sortMode] || SORTS.new; $("sortBtn").setAttribute("aria-pressed", String(sortMode !== "new"));
     $("hideSeenBtn").setAttribute("aria-pressed", String(!!hideSeen));
-    $("qfShort").setAttribute("aria-pressed", String(qfLen === "short")); $("qfLong").setAttribute("aria-pressed", String(qfLen === "long"));
+    $("qfShort").setAttribute("aria-pressed", String(qfLen === "short")); $("qfLong").setAttribute("aria-pressed", String(qfLen === "long")); $("qfFav").setAttribute("aria-pressed", String(!!favOnly));
 
     var q = $("search").value.trim().toLowerCase();
     var mw = mutedWordList(), subIds = {};
@@ -3555,6 +3577,7 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
       if (!passes(v, isDisc, mw, subIds)) return false;
       if (isDisc && !topicSet[(v.topic || "").toLowerCase()]) return false;
       if (hideSeen && seen[v.id] && !kept[v.id]) return false;
+      if (!isDisc && favOnly && !favCh[v.sid || v.chId]) return false;
       if (!isDisc && qfLen === "short" && !(v.dur > 0 && v.dur < 600)) return false;
       if (!isDisc && qfLen === "long" && !(v.dur > 1800)) return false;
       if (q && (v.title + " " + v.channel).toLowerCase().indexOf(q) < 0) return false;
@@ -3575,17 +3598,24 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
       setStatus("");
     }
     if (!items.length) {
-      box.appendChild(el("p", "empty", src.items.length ? "Nothing to show. Clear the filter or show watched videos." : "No videos yet. Tap refresh."));
+      box.appendChild(el("p", "empty", src.items.length ? (favOnly && !isDisc ? (Object.keys(favCh).length ? "No videos from your favorite channels right now." : "No favorite channels yet. Tap the heart on a video to add its channel.") : "Nothing to show. Clear the filter or show watched videos.") : "No videos yet. Tap refresh."));
       return;
     }
 
     var flat = !isDisc && (sortMode === "views" || sortMode === "short" || sortMode === "long" || sortMode === "chan");
     var ranked = isDisc || sortMode === "you" || flat;
-    if (!ranked) items.sort(function (a, b) { return sortMode === "old" ? String(a.at).localeCompare(String(b.at)) : String(b.at).localeCompare(String(a.at)); });
+    // Newest and Oldest: within each day, favorite channels come first.
+    var favTop = !isDisc && cfg.favFirst !== false && Object.keys(favCh).length > 0;
+    function dayMs(v) { var d = new Date(v.at); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); }
+    if (!ranked) items.sort(function (a, b) {
+      var dir = sortMode === "old" ? -1 : 1;
+      if (favTop) { var da = dayMs(a), db = dayMs(b); if (da !== db) return dir * (db - da); var fa = favCh[a.sid || a.chId] ? 1 : 0, fb = favCh[b.sid || b.chId] ? 1 : 0; if (fa !== fb) return fb - fa; }
+      return dir * String(b.at).localeCompare(String(a.at));
+    });
     if (flat) items.sort(function (a, b) { if (sortMode === "chan") return String(a.channel).toLowerCase().localeCompare(String(b.channel).toLowerCase()) || String(b.at).localeCompare(String(a.at)); return sortMode === "views" ? (b.views || 0) - (a.views || 0) : sortMode === "short" ? (a.dur || 9e9) - (b.dur || 9e9) : (b.dur || 0) - (a.dur || 0); });
     else if (ranked) {
       var half = isDisc ? 365 : 3;
-      items.forEach(function (v) { v._r = affinity(v) + 4 * Math.exp(-ageDays(v) / half); });
+      items.forEach(function (v) { v._r = affinity(v) + 4 * Math.exp(-ageDays(v) / half) + (favTop && sortMode === "you" && favCh[v.sid || v.chId] ? 2 : 0); });
       items.sort(function (a, b) { return b._r - a._r; });
       if (isDisc) {
         var by = {}, order = [], mixed = [], more = true;
@@ -3604,10 +3634,11 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
     if (LAND.matches && ranked) winInit(); else appendMore();
   }
 
-  function mark(id, on, node) {
-    if (on) seen[id] = 1; else delete seen[id];
+  // seen[id]: 1 = Keeper (the check), 2 = opened only (watched, but no stamp and no learning).
+  function mark(id, on, node, soft) {
+    if (on) { if (!(soft && seen[id])) seen[id] = soft ? 2 : 1; } else delete seen[id];
     save("sf_seen", seen);
-    if (node) node.classList.toggle("seen", !!on);
+    if (node) { node.classList.toggle("seen", seen[id] === 1); node.classList.toggle("opened", seen[id] === 2); }
   }
   function setTab(t) {
     var prevTab = tab; tab = t; save("sf_tab", tab);
@@ -3654,7 +3685,7 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
     $("topics").value = cfg.topics || "";
     $("minViews").value = cfg.minViews != null ? cfg.minViews : 25000; $("refreshCap").value = cfg.refreshCap || 4;
     $("mutedWords").value = cfg.mutedWords || "";
-    $("slopOn").checked = cfg.slop !== false; $("hideShorts").checked = cfg.hideShorts !== false; renderShCh(); renderTaste($("tasteSet"), 6, false);
+    $("favFirst").checked = cfg.favFirst !== false; $("slopOn").checked = cfg.slop !== false; $("hideShorts").checked = cfg.hideShorts !== false; renderShCh(); renderTaste($("tasteSet"), 6, false);
     $("openInApp").checked = !!cfg.openInApp;
     $("sway").checked = cfg.sway !== false; $("srchInf").checked = cfg.srchInf !== false; $("favMusic").value = cfg.favMusic || "";
     $("lightMode").checked = !!light.on;
@@ -3690,7 +3721,7 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
       blockCats: blocked,
       hideShorts: $("hideShorts").checked,
       openInApp: $("openInApp").checked,
-      sway: $("sway").checked, srchInf: $("srchInf").checked, favMusic: $("favMusic").value.trim(), font: cfg.font || "", slop: $("slopOn").checked,
+      sway: $("sway").checked, srchInf: $("srchInf").checked, favMusic: $("favMusic").value.trim(), font: cfg.font || "", slop: $("slopOn").checked, favFirst: $("favFirst").checked,
       v2: 1
     };
     save("sf_cfg", cfg);
@@ -3746,6 +3777,7 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
     openSheet("Sort videos", Object.keys(SORTS).map(function (k) { return { label: SORTS[k], checked: sortMode === k, pick: function () { sortMode = k; save("sf_sort", sortMode); render(); window.scrollTo(0, 0); } }; })); });
   $("qfShort").addEventListener("click", function () { qfLen = qfLen === "short" ? "" : "short"; render(); });
   $("qfLong").addEventListener("click", function () { qfLen = qfLen === "long" ? "" : "long"; render(); });
+  $("qfFav").addEventListener("click", function () { favOnly = !favOnly; save("sf_favOnly", favOnly); render(); });
   $("hideSeenBtn").addEventListener("click", function () { hideSeen = !hideSeen; save("sf_hideSeen", hideSeen); render(); });
   $("clearSeenBtn").addEventListener("click", function () { seen = {}; save("sf_seen", seen); setStatus("Watched marks cleared."); });
   $("resetLearnBtn").addEventListener("click", function () {
@@ -3817,10 +3849,9 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
         c.href = videoHref(v.id); c.rel = "noopener";
         c.addEventListener("click", function (ev) {
           deskPlay(ev, v);
-          if (!seen[v.id]) learn(v, 1);
-          seen[v.id] = 1; save("sf_seen", seen);
+          if (!seen[v.id]) { seen[v.id] = 2; save("sf_seen", seen); }
           var m = document.querySelectorAll('.vid[data-id="' + cssId(v.id) + '"]');
-          Array.prototype.forEach.call(m, function (n) { n.classList.add("seen"); });
+          Array.prototype.forEach.call(m, function (n) { if (seen[v.id] === 2) n.classList.add("opened"); });
         });
         var th = el("div", "thumb");
         var img = el("img"); img.loading = "lazy"; img.alt = ""; img.referrerPolicy = "no-referrer"; img.src = v.thumb; th.appendChild(img);
@@ -3842,7 +3873,7 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
   }
 
   // ---------- card physics: one pendulum, pushed by scrolling ----------
-  var VERSION = 55;
+  var VERSION = 56;
   // a = current angle, w = angular speed, rest = where gravity wants the card (always 0). Stepped at a fixed 60 per second.
   var ph = { a: 0, w: 0, b: 0, bv: 0, hist: [], rest: 0, y: window.scrollY || 0, t: 0, raf: 0, last: 0, acc: 0 };
   var BOB_SPRING = 0.05, BOB_DAMP = 0.90, BOB_MAX = 2, LAG = 4;
@@ -4190,7 +4221,7 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
   function pvPlayNext() {
     if (pvJuke) { jkSkip(); return; }
     var n = pvNextPick(); if (!n) return;
-    clearTimeout(pvAutoT); if (!seen[n.id]) learn(n, 1); mark(n.id, true);
+    clearTimeout(pvAutoT); mark(n.id, true, null, true);
     pvOpen(n);
   }
   function deskPlay(ev, v) {

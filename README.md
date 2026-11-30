@@ -4,7 +4,7 @@ A private, single-page front end for YouTube. It shows your subscriptions as a w
 
 Live app: https://lucasmcarter-code.github.io/yt_subs/
 
-Current version: 55
+Current version: 56
 
 ## What it does
 
@@ -14,6 +14,8 @@ Current version: 55
 - **Jukebox**: music from the bands you list and bands like them, with a Music and Talk switch, autoplay and shuffle. It reshuffles each time you open it and refills itself once a day. A thumbs-up moves a song to Keepers. **Wrong section** moves a video between Music and Talk, or removes one that is not music or is by the wrong band, and the sorter learns from the words in the title, description and tags.
 - **Shorts**: a swipe view for short videos.
 - **Learning**: the check and X on each card teach the app what you like. Muted words and blocked categories hide what you don't want.
+- **Favorite channels**: tap the heart on a Subs card to make its channel a favorite. Favorites' videos come first within each day (a Settings switch turns this off), cards show a small heart, and the **Favorites** chip shows only them. Opening a video marks it watched; only the check makes it a Keeper and teaches your taste.
+- **Pull to refresh** works on Subs and Discover.
 - **Subscription list stays current**: the app re-reads your YouTube subscriptions on opening, on every refresh and after each sync (at most once every 30 minutes) and removes channels you have unsubscribed from. With Google import, this uses the sync sign-in, which also asks for read-only YouTube access.
 - **Quality filter**: Discover, Search and Shorts leave out AI-made and content-farm videos, using YouTube's altered-content label, channel age and upload rate, clickbait title patterns, and a **Not legit** button that mutes the channel and teaches a word filter. Channels you subscribe to are not affected in Discover or Search. A Settings switch turns it off.
 - **Bell**: notices such as quota use, sync status and new versions.
