@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZfeTDFr3vqB7o4S101j2Fj0OhYnyAOJjKg8L+/q5Zro=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.ytimg.com https://*.ggpht.com https://*.googleusercontent.com; connect-src 'self' https://www.googleapis.com/youtube/v3/ https://www.googleapis.com/drive/v3/ https://www.googleapis.com/upload/drive/v3/ https://musicbrainz.org/ws/2/ https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/ https://www.youtube.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gJW7EcNER8zxWoFb11ubB4qTjFw9KR9Yh3lVjLyHtBc=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.ytimg.com https://*.ggpht.com https://*.googleusercontent.com; connect-src 'self' https://www.googleapis.com/youtube/v3/ https://www.googleapis.com/drive/v3/ https://www.googleapis.com/upload/drive/v3/ https://musicbrainz.org/ws/2/ https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/ https://www.youtube.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>North Star</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -776,6 +776,7 @@ details.sgrp[open] > summary { color: var(--accent); }
     </div>
     <label class="check"><input type="checkbox" id="srchInf" checked> Let my pinned and repeated searches steer Discover (up to 20% of picks)</label>
     <div class="btn-row"><button class="btn ghost small" id="srchClear" type="button">Clear remembered searches</button></div>
+    <label class="check"><input type="checkbox" id="discStrict" checked> Discover: English only, no test prep or lectures, channels with 10k+ subscribers</label>
     <label class="check"><input type="checkbox" id="slopOn" checked> Filter out AI-made and content-farm videos (Discover, Search and Shorts)</label>
     <label class="check"><input type="checkbox" id="hideShorts" checked> Leave out Shorts and live streams (from Subs and Discover)</label>
     <div class="field"><label>Channels hidden from the Shorts tab</label><div id="shChList"></div></div>
@@ -1125,6 +1126,7 @@ details.sgrp[open] > summary { color: var(--accent); }
               if (it.statistics && it.statistics.viewCount != null) v.views = +it.statistics.viewCount;
               v.det = 1;
               if (it.status && it.status.containsSyntheticMedia) v.syn = 1;
+              if (it.snippet) { var lg = String(it.snippet.defaultAudioLanguage || it.snippet.defaultLanguage || "").toLowerCase(); if (lg) v.lang = lg.slice(0, 2); }
               if (it.snippet && (v.cat === "10" || v.kwq)) { v.kw = jkKw(it.snippet.description, it.snippet.tags); delete v.kwq; }
             });
           });
@@ -1975,14 +1977,14 @@ var TOPICS = [["Woodworking","wood",["hammer","saw-blade","tree","ruler-square",
   function chanCheck(items, subIds) {
     if (!slopOn()) return Promise.resolve();
     var need = [], got = {};
-    items.forEach(function (v) { if (v.chId && !chq[v.chId] && !got[v.chId] && !(subIds && subIds[v.chId])) { got[v.chId] = 1; need.push(v.chId); } });
+    items.forEach(function (v) { if (v.chId && !(chq[v.chId] && chq[v.chId].length > 2) && !got[v.chId] && !(subIds && subIds[v.chId])) { got[v.chId] = 1; need.push(v.chId); } });
     if (!need.length) return Promise.resolve();
     var chunks = []; for (var i = 0; i < need.length; i += 50) chunks.push(need.slice(i, i + 50));
     return chunks.reduce(function (p, ch) {
       return p.then(function () {
         return api("channels", { part: "snippet,statistics", id: ch.join(","), maxResults: 50 }).then(function (j) {
-          (j.items || []).forEach(function (it) { var t = Date.parse((it.snippet && it.snippet.publishedAt) || ""); chq[it.id] = [isNaN(t) ? 0 : t, +((it.statistics && it.statistics.videoCount) || 0)]; });
-          ch.forEach(function (id) { if (!chq[id]) chq[id] = [0, 0]; });
+          (j.items || []).forEach(function (it) { var t = Date.parse((it.snippet && it.snippet.publishedAt) || ""); var st = it.statistics || {}; chq[it.id] = [isNaN(t) ? 0 : t, +(st.videoCount || 0), st.hiddenSubscriberCount ? -1 : +(st.subscriberCount || 0)]; });
+          ch.forEach(function (id) { if (!chq[id] || chq[id].length < 3) chq[id] = [0, 0, -1]; });
         });
       });
     }, Promise.resolve()).then(function () {
@@ -1990,6 +1992,25 @@ var TOPICS = [["Woodworking","wood",["hammer","saw-blade","tree","ruler-square",
       save("sf_chq", chq);
     }).catch(function () {});
   }
+  // ---------- Discover: English only, no study material, established channels ----------
+  var NONLATIN = /[\u0370-\u03FF\u0400-\u04FF\u0590-\u05FF\u0600-\u06FF\u0750-\u077F\u0900-\u0DFF\u0E00-\u0E7F\u1100-\u11FF\u3040-\u30FF\u3130-\u318F\u3400-\u9FFF\uAC00-\uD7AF]/g;
+  var FOREIGN_W = /^(de|la|el|los|las|que|como|para|por|una|con|del|más|mas|você|voce|não|nao|uma|dos|das|pra|und|der|die|das|ist|mit|nicht|ein|eine|les|des|une|est|pour|avec|dans|qui|sur|yang|dan|ini|itu|cara|dengan|untuk|bagaimana|kya|hai|aur|ke|ki|nhất|của|và|il|di|che|della|per|sono|een|het|niet|och|att|och|på|için|bir|ve|nasıl)$/;
+  var ENGLISH_W = /^(the|and|of|to|in|is|how|what|why|this|that|with|for|you|your|are|was|it|on|my|we|a|an|can|does|do|from|explained|works)$/;
+  function notEnglish(v) {
+    if (v.lang) return v.lang !== "en";
+    var t = String(v.title || ""), nl = (t.match(NONLATIN) || []).length;
+    if (nl >= 3) return true;
+    var ws = t.toLowerCase().replace(/[^a-z\u00c0-\u024f' ]+/g, " ").split(/\s+/).filter(Boolean), f = 0, e = 0;
+    ws.forEach(function (w) { if (FOREIGN_W.test(w)) f++; if (ENGLISH_W.test(w)) e++; });
+    return f >= 2 && f > e;
+  }
+  var STUDY_T = /\b(class|grade|std\.?|standard)\s*(6|7|8|9|10|11|12)(th)?\b|\b(neet|jee|upsc|ssc|gate|cbse|icse|igcse|gcse|a[- ]?levels?|o[- ]?levels?|board exams?|sat|act|gre|gmat|mcat|lsat|ielts|toefl|cuet|kcet|mht[- ]?cet|wassce)\b|\bap (bio(logy)?|chem(istry)?|physics|calc(ulus)?|stat(s|istics)?|environmental)\b|\b(past|previous year) papers?\b|\bpyqs?\b|\bone[- ]shot\b|\bmcqs?\b|\bimportant questions\b|\b(exam|test) (prep|preparation|tips|questions|review|practice)\b|\bpractice (test|questions|problems)\b|\brevision\b|\bsyllabus\b|\bmarathon\b|\bncert\b|\bhomework help\b|\bsolved (examples?|problems?)\b|\bnumericals?\b/i;
+  var LECTURE_T = /\blecture\s*#?\d+|\blec\s*\d+|\blecture series\b|\bfull course\b|\bcomplete course\b|\b(chapter|ch\.?|lesson|unit|module|week|session)\s*#?\d+\b|\bpart\s*\d+\s*(of|\/)\s*\d+|\bcourse\s*(\d+|introduction|overview)\b|\bintroduction to [a-z]+ (lecture|course)\b|\b(18|6|8)\.\d{2,3}\b|\b[a-z]{2,4}\s?\d{3}[a-z]?\b.*\blecture\b/i;
+  var LECTURE_CH = /opencourseware|\bnptel|stanford online|physics wallah|\bpw\b|unacademy|vedantu|byju|khan academy|organic chemistry tutor|study ?iq|magnet brains|adda ?247|testbook|\bclass\s*\d+|tutorials? point|academy$|coaching|classes$/i;
+  function studyOf(v) { var t = String(v.title || ""), ch = String(v.channel || ""); return STUDY_T.test(t) || LECTURE_T.test(t) || LECTURE_CH.test(ch); }
+  // Channels need 10k subscribers to appear in Discover; hidden counts and channels not yet looked up are kept.
+  function smallCh(id) { var c = chq[id]; return !!(c && c.length > 2 && c[2] >= 0 && c[2] < 10000); }
+  function discWhy(v) { return notEnglish(v) ? "lang" : studyOf(v) ? "study" : smallCh(v.chId) ? "small" : ""; }
   function passes(v, forDiscover, mw, subIds) {
     if (hidden[v.id] || mutedCh[v.chId] || unf[v.sid || v.chId]) return false;
     var hay = (v.title + " " + v.channel).toLowerCase();
@@ -2002,6 +2023,7 @@ var TOPICS = [["Woodworking","wood",["hammer","saw-blade","tree","ruler-square",
       if (cfg.hideShorts && v.dur && v.dur < 180) return false;
       if (cfg.minViews && v.views != null && ageDays(v) >= 30 && v.views < cfg.minViews) return false;
       if (slopOf(v)) return false;
+      if (cfg.discStrict !== false && discWhy(v)) return false;
     }
     return true;
   }
@@ -2191,8 +2213,8 @@ var TOPICS = [["Woodworking","wood",["hammer","saw-blade","tree","ruler-square",
     }).then(function () { return chanCheck(fresh, null); }).then(function () {
       settleSkips();
       var mw = mutedWordList(), subIds = {}; subs.forEach(function (x) { subIds[x.id] = 1; });
-      var nSlop = fresh.filter(function (v) { return v.det && !subIds[v.chId] && slopOf(v); }).length;
-      if (nSlop) setTimeout(function () { toast("Filtered out " + nSlop + " AI-made or low-quality video" + (nSlop === 1 ? "" : "s") + ".", null, null); }, 400);
+      var nSlop = fresh.filter(function (v) { return v.det && !subIds[v.chId] && (slopOf(v) || (cfg.discStrict !== false && discWhy(v))); }).length;
+      if (nSlop) setTimeout(function () { toast("Filtered out " + nSlop + " video" + (nSlop === 1 ? "" : "s") + ": AI-made, other languages, study material or small channels.", null, null); }, 400);
       var keep = fresh.filter(function (v) { return ageDays(v) <= TEN_YEARS && passes(v, true, mw, subIds); });
       keep.sort(function (a, b) { return (b.views || 0) - (a.views || 0); });
       dseen = dseen.concat(prev, fresh.map(function (v) { return v.id; }));
@@ -3685,7 +3707,7 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
     $("topics").value = cfg.topics || "";
     $("minViews").value = cfg.minViews != null ? cfg.minViews : 25000; $("refreshCap").value = cfg.refreshCap || 4;
     $("mutedWords").value = cfg.mutedWords || "";
-    $("favFirst").checked = cfg.favFirst !== false; $("slopOn").checked = cfg.slop !== false; $("hideShorts").checked = cfg.hideShorts !== false; renderShCh(); renderTaste($("tasteSet"), 6, false);
+    $("discStrict").checked = cfg.discStrict !== false; $("favFirst").checked = cfg.favFirst !== false; $("slopOn").checked = cfg.slop !== false; $("hideShorts").checked = cfg.hideShorts !== false; renderShCh(); renderTaste($("tasteSet"), 6, false);
     $("openInApp").checked = !!cfg.openInApp;
     $("sway").checked = cfg.sway !== false; $("srchInf").checked = cfg.srchInf !== false; $("favMusic").value = cfg.favMusic || "";
     $("lightMode").checked = !!light.on;
@@ -3721,7 +3743,7 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
       blockCats: blocked,
       hideShorts: $("hideShorts").checked,
       openInApp: $("openInApp").checked,
-      sway: $("sway").checked, srchInf: $("srchInf").checked, favMusic: $("favMusic").value.trim(), font: cfg.font || "", slop: $("slopOn").checked, favFirst: $("favFirst").checked,
+      sway: $("sway").checked, srchInf: $("srchInf").checked, favMusic: $("favMusic").value.trim(), font: cfg.font || "", slop: $("slopOn").checked, favFirst: $("favFirst").checked, discStrict: $("discStrict").checked,
       v2: 1
     };
     save("sf_cfg", cfg);
@@ -3873,7 +3895,7 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
   }
 
   // ---------- card physics: one pendulum, pushed by scrolling ----------
-  var VERSION = 56;
+  var VERSION = 57;
   // a = current angle, w = angular speed, rest = where gravity wants the card (always 0). Stepped at a fixed 60 per second.
   var ph = { a: 0, w: 0, b: 0, bv: 0, hist: [], rest: 0, y: window.scrollY || 0, t: 0, raf: 0, last: 0, acc: 0 };
   var BOB_SPRING = 0.05, BOB_DAMP = 0.90, BOB_MAX = 2, LAG = 4;
@@ -4095,7 +4117,7 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
 
   // ---------- diagnostics (no key, token or watch history) ----------
   function clean(t) { return String(t).replace(/AIza[\w-]+/g, "[key]").replace(/ya29\.[\w.-]+/g, "[token]").replace(/([?&](?:key|access_token)=)[^&\s"]+/g, "$1[x]"); }
-  if (load("sf_testhook", false)) window.__sf = { subsAuto: subsAuto, slopOf: slopOf, slopTitle: slopTitle, slopW: function () { return slop.w; }, jkFixV: function (id, kind) { var v = jkList.filter(function (x) { return x.id === id; })[0]; if (!v) return null; var f = jkFix(v, kind); render(); return f; }, jkKw: jkKw, jkFeat: jkFeat, jkFixes: function () { return jkb.fix; }, jkState: function () { return { sel: jkSel, id: jkList[jkSel] && jkList[jkSel].id, n: jkList.length, ids: jkList.map(function (v) { return v.id; }), up: jkList[jkUpNext] && jkList[jkUpNext].id }; }, inviteMake: inviteMake, quotaUsed: function () { return quotaUsed(); }, jkKind: jkKind, jkBandOf: jkBandOf, jukeQueries: jukeQueries, pvEnd: function () { pvEnded(); }, pvState: function () { return { id: pvV && pvV.id, st: pvSt }; }, shLog: SHLOG, shSet: function (t, d) { shT = t; shDur = d; }, noteEl: noteEl, searchTopics: searchTopics, pickTopics: pickTopics, topicList: topicList, setCfg: function (k, v) { cfg[k] = v; }, setDiscN: function (n) { disc.n = n; } };
+  if (load("sf_testhook", false)) window.__sf = { discWhy: discWhy, subsAuto: subsAuto, slopOf: slopOf, slopTitle: slopTitle, slopW: function () { return slop.w; }, jkFixV: function (id, kind) { var v = jkList.filter(function (x) { return x.id === id; })[0]; if (!v) return null; var f = jkFix(v, kind); render(); return f; }, jkKw: jkKw, jkFeat: jkFeat, jkFixes: function () { return jkb.fix; }, jkState: function () { return { sel: jkSel, id: jkList[jkSel] && jkList[jkSel].id, n: jkList.length, ids: jkList.map(function (v) { return v.id; }), up: jkList[jkUpNext] && jkList[jkUpNext].id }; }, inviteMake: inviteMake, quotaUsed: function () { return quotaUsed(); }, jkKind: jkKind, jkBandOf: jkBandOf, jukeQueries: jukeQueries, pvEnd: function () { pvEnded(); }, pvState: function () { return { id: pvV && pvV.id, st: pvSt }; }, shLog: SHLOG, shSet: function (t, d) { shT = t; shDur = d; }, noteEl: noteEl, searchTopics: searchTopics, pickTopics: pickTopics, topicList: topicList, setCfg: function (k, v) { cfg[k] = v; }, setDiscN: function (n) { disc.n = n; } };
   function diagText() {
     var sz = {}, tot = 0;
     try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i), n = (localStorage.getItem(k) || "").length; if (k.indexOf("sf_") === 0) { sz[k.slice(3)] = n; tot += n; } } } catch (e) {}

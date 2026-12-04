@@ -4,7 +4,7 @@ A private, single-page front end for YouTube. It shows your subscriptions as a w
 
 Live app: https://lucasmcarter-code.github.io/yt_subs/
 
-Current version: 56
+Current version: 57
 
 ## What it does
 
@@ -17,6 +17,7 @@ Current version: 56
 - **Favorite channels**: tap the heart on a Subs card to make its channel a favorite. Favorites' videos come first within each day (a Settings switch turns this off), cards show a small heart, and the **Favorites** chip shows only them. Opening a video marks it watched; only the check makes it a Keeper and teaches your taste.
 - **Pull to refresh** works on Subs and Discover.
 - **Subscription list stays current**: the app re-reads your YouTube subscriptions on opening, on every refresh and after each sync (at most once every 30 minutes) and removes channels you have unsubscribed from. With Google import, this uses the sync sign-in, which also asks for read-only YouTube access.
+- **Discover rules**: Discover keeps English videos only, leaves out test prep, exam material and lectures, and only shows channels with 10,000+ subscribers. A Settings switch turns these off.
 - **Quality filter**: Discover, Search and Shorts leave out AI-made and content-farm videos, using YouTube's altered-content label, channel age and upload rate, clickbait title patterns, and a **Not legit** button that mutes the channel and teaches a word filter. Channels you subscribe to are not affected in Discover or Search. A Settings switch turns it off.
 - **Bell**: notices such as quota use, sync status and new versions.
 - **Sync**: optional. Saves your lists and settings to a private file in your own Google Drive so your phone, computer and TV match. The file is `north-star-sync.json` in the app's hidden Drive folder: it does not show among your Drive files, but appears under Drive, Settings, Manage apps. Settings shows when it last synced.
