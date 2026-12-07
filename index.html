@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gJW7EcNER8zxWoFb11ubB4qTjFw9KR9Yh3lVjLyHtBc=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.ytimg.com https://*.ggpht.com https://*.googleusercontent.com; connect-src 'self' https://www.googleapis.com/youtube/v3/ https://www.googleapis.com/drive/v3/ https://www.googleapis.com/upload/drive/v3/ https://musicbrainz.org/ws/2/ https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/ https://www.youtube.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-T5RYA2JgFv5PaHxiYX1vYyBftnInKDAkInl/hl1blVA=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.ytimg.com https://*.ggpht.com https://*.googleusercontent.com; connect-src 'self' https://www.googleapis.com/youtube/v3/ https://www.googleapis.com/drive/v3/ https://www.googleapis.com/upload/drive/v3/ https://musicbrainz.org/ws/2/ https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/ https://www.youtube.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>North Star</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -608,6 +608,10 @@ details.sgrp[open] > summary { color: var(--accent); }
 .act-btn.fav[aria-pressed="true"] svg path { fill: currentColor; }
 .vid.isfav .sub::before { content: "\2665  "; color: #E5484D; }
 .vid.opened .thumb img { opacity: .72; }
+.pool-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
+.pool-tx { flex: 1; min-width: 0; }
+.pool-t { font-weight: 600; overflow-wrap: anywhere; }
+.pool-row .hint { margin: 2px 0 0; }
 </style>
 </head>
 <body>
@@ -776,6 +780,12 @@ details.sgrp[open] > summary { color: var(--accent); }
     </div>
     <label class="check"><input type="checkbox" id="srchInf" checked> Let my pinned and repeated searches steer Discover (up to 20% of picks)</label>
     <div class="btn-row"><button class="btn ghost small" id="srchClear" type="button">Clear remembered searches</button></div>
+    <label class="check"><input type="checkbox" id="discLong" checked> Discover: only videos 10 minutes or longer</label>
+    <label class="check"><input type="checkbox" id="discOld"> Use the old Discover (searches your topic words instead of finding channels)</label>
+    <div class="field" id="poolBox"><label>Discover's channels</label><div class="hint">Discover finds channels like your examples, your favorites and the channels you keep, checks each one (English, 10k+ subscribers, mostly long videos, a human posting pace, not a course channel) and shows their recent videos. Two Nahs on a channel, or Remove, take it out for good.</div>
+      <div class="hint" style="margin-top:10px"><b>Examples</b></div><div id="poolSeeds"></div>
+      <div class="btn-row"><input type="text" id="poolAdd" placeholder="Channel handle or link, like @veritasium" autocomplete="off" autocapitalize="off" style="flex:1;min-width:0"><button class="btn ghost" id="poolAddBtn" type="button">Add example</button></div>
+      <div class="hint" style="margin-top:10px"><b>Channels in the pool</b> <span id="poolN"></span></div><div id="poolList"></div></div>
     <label class="check"><input type="checkbox" id="discStrict" checked> Discover: English only, no test prep or lectures, channels with 10k+ subscribers</label>
     <label class="check"><input type="checkbox" id="slopOn" checked> Filter out AI-made and content-farm videos (Discover, Search and Shorts)</label>
     <label class="check"><input type="checkbox" id="hideShorts" checked> Leave out Shorts and live streams (from Subs and Discover)</label>
@@ -916,6 +926,10 @@ details.sgrp[open] > summary { color: var(--accent); }
   var hidden = load("sf_hidden", {});
   var mutedCh = load("sf_mutedCh", {});
   var model = load("sf_model", { ch: {}, cat: {}, w: {}, n: 0 });
+  // Discover's channel pool: channels that pass the channel test, found from examples of what you like.
+  var dpool = load("sf_pool", null);
+  if (!dpool) { dpool = { ch: {}, seeds: [{ q: "T. Folse Nuclear", h: "@tfolsenuclear" }, { q: "Practical Engineering", h: "@PracticalEngineeringChannel" }], block: {}, xq: {}, n: 0 }; save("sf_pool", dpool); }
+  dpool.ch = dpool.ch || {}; dpool.block = dpool.block || {}; dpool.xq = dpool.xq || {}; dpool.seeds = dpool.seeds || [];
   var shown = load("sf_shown", {});
   var hideSeen = load("sf_hideSeen", false), kept = {}, favCh = load("sf_favCh", {}), favOnly = load("sf_favOnly", false);
   var tab = load("sf_tab", "subs"); if (tab === "chan") tab = "srch";
@@ -1159,13 +1173,52 @@ details.sgrp[open] > summary { color: var(--accent); }
     var v = (map[key] || 0) + d;
     map[key] = Math.max(-6, Math.min(8, Math.round(v * 100) / 100));
   }
+  // Taste model, version 2. Besides channels, categories and title words it learns two-word phrases
+  // ("reacts to", "nuclear reactor") and channel traits (typical length, posting pace, size), so a Nah
+  // on one coaching channel counts against every channel shaped like it. Old lessons fade by 3% a week.
+  model.ph = model.ph || {}; model.tr = model.tr || {};
+  (function decay() {
+    var wk = Math.floor(Date.now() / (7 * 86400000)); if (!model.wk) { model.wk = wk; return; }
+    var n = Math.min(52, wk - model.wk); if (n <= 0) return;
+    var f = Math.pow(0.97, n);
+    ["ch", "cat", "w", "ph", "tr"].forEach(function (k) { var m = model[k] || {}; Object.keys(m).forEach(function (x) { m[x] = Math.round(m[x] * f * 100) / 100; if (Math.abs(m[x]) < 0.05) delete m[x]; }); });
+    model.wk = wk; save("sf_model", model);
+  })();
+  function phrases(title) {
+    var ws = (title || "").toLowerCase().match(/[\p{L}\p{N}]+/gu) || [], out = [], got = {};
+    for (var i = 0; i + 1 < ws.length && out.length < 8; i++) {
+      var a = ws[i], b = ws[i + 1];
+      if (a.length < 2 || b.length < 2 || /^\d+$/.test(a) || /^\d+$/.test(b) || (STOP[a] && STOP[b])) continue;
+      var p = a + " " + b; if (!got[p]) { got[p] = 1; out.push(p); }
+    }
+    return out;
+  }
+  function medianDur(id) {
+    var pe = dpool && dpool.ch[id]; if (pe && pe.dur) return pe.dur;
+    var ds = feed.items.concat(disc.items).filter(function (x) { return (x.sid || x.chId) === id && x.dur > 0; }).map(function (x) { return x.dur; }).sort(function (a, b) { return a - b; });
+    return ds.length ? ds[Math.floor(ds.length / 2)] / 60 : 0;
+  }
+  // A channel's shape: typical length, posting pace and size, as trait keys.
+  function traitsOf(id) {
+    var out = [], c = chq[id], inf = chInfo[id], pe = dpool && dpool.ch[id];
+    var d = medianDur(id); if (d) out.push("d:" + (d < 8 ? "short" : d < 20 ? "mid" : d < 45 ? "long" : "xlong"));
+    var perWk = pe && pe.pace != null ? pe.pace : (c && c[0] && c[1] ? c[1] / Math.max(4, (Date.now() - c[0]) / (7 * 86400000)) : null);
+    if (perWk != null) out.push("p:" + (perWk < 1 ? "slow" : perWk < 3 ? "weekly" : perWk < 7 ? "busy" : "daily"));
+    var sc = pe && pe.sc != null ? pe.sc : c && c.length > 2 ? c[2] : inf && inf.sc != null ? inf.sc : -1;
+    if (sc >= 0) out.push("s:" + (sc < 100000 ? "small" : sc < 1000000 ? "mid" : "big"));
+    return out;
+  }
   function learn(v, k) {
     bump(model.ch, v.chId, 1 * k);
     bump(model.cat, v.cat, 0.5 * k);
     words(v.title).forEach(function (w) { bump(model.w, w, 0.3 * k); });
+    phrases(v.title).forEach(function (p) { bump(model.ph, p, 0.4 * k); });
+    traitsOf(v.chId).forEach(function (t) { bump(model.tr, t, 0.3 * k); });
     model.n = (model.n || 0) + 1;
     var keys = Object.keys(model.w);
     if (keys.length > 1500) keys.forEach(function (w) { if (Math.abs(model.w[w]) < 0.35) delete model.w[w]; });
+    keys = Object.keys(model.ph);
+    if (keys.length > 2000) keys.forEach(function (p) { if (Math.abs(model.ph[p]) < 0.45) delete model.ph[p]; });
     save("sf_model", model);
   }
   function affinity(v) {
@@ -1173,6 +1226,11 @@ details.sgrp[open] > summary { color: var(--accent); }
     var ws = words(v.title), t = 0;
     ws.forEach(function (w) { t += model.w[w] || 0; });
     if (ws.length) s += 0.8 * t / Math.sqrt(ws.length);
+    var ps = phrases(v.title), u = 0;
+    ps.forEach(function (p) { u += model.ph[p] || 0; });
+    if (ps.length) s += 0.6 * u / Math.sqrt(ps.length);
+    var tr = 0; traitsOf(v.chId).forEach(function (x) { tr += model.tr[x] || 0; }); s += 0.5 * tr;
+    if (v.dpool && dpool.ch[v.chId]) s += 0.5 * (dpool.ch[v.chId].s || 0);
     return s;
   }
   function ageDays(v) { return Math.max(0, (Date.now() - new Date(v.at).getTime()) / 86400000); }
@@ -2161,7 +2219,209 @@ var TOPICS = [["Woodworking","wood",["hammer","saw-blade","tree","ruler-square",
     for (var j = 0; j < cap && st.length; j++) { var q = st[(j + disc.n) % st.length]; st.splice((j + disc.n) % st.length, 1); out[out.length - 1 - j] = q; used[q.toLowerCase()] = 1; }
     return out;
   }
-  function refreshDiscover() {
+  // ---------- Discover from a channel pool ----------
+  var DISC_AGE = 1095, POOL_MAX = 60, CAT_GOOD = { "27": 1, "28": 1 }, CAT_OK = { "2": 1, "19": 1, "22": 1, "24": 1, "25": 1, "26": 1, "29": 1, "1": 1, "15": 1, "17": 1 };
+  var GENERIC = /^(video|videos|channel|channels|youtube|subscribe|welcome|official|new|week|weekly|every|content|things|thing|stuff|people|world|life|best|about|make|made|making|show|shows|episode|episodes|today|here|more|also|like|want|learn|watch|topics|topic|talk|talks|time|year|years|first|great|good|really|help|please|follow|support|patreon|business|inquiries|email|contact|sponsor|sponsored|music|vlog|vlogs|daily|fun|funny|hello|everyone|hi|all|my|me|i|we|our|you|your)$/;
+  function profileWords(text, max) {
+    var cnt = {};
+    (String(text || "").toLowerCase().replace(/https?:\/\/\S+/g, " ").match(/[\p{L}\p{N}]{4,}/gu) || []).forEach(function (w) { if (!STOP[w] && !GENERIC.test(w) && !/^\d+$/.test(w)) cnt[w] = (cnt[w] || 0) + 1; });
+    return Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; }).slice(0, max || 30);
+  }
+  // Example channels: the ones you named, your favorites, and the channels you keep and finish most.
+  function seedChannels() {
+    var out = [], got = {};
+    function add(id, t, why) { if (id && !got[id] && !dpool.block[id]) { got[id] = 1; out.push({ id: id, t: t || subTitle(id), why: why }); } }
+    dpool.seeds.forEach(function (x) { if (x.id) add(x.id, x.t, "named"); });
+    Object.keys(favCh).forEach(function (id) { add(id, subTitle(id), "favorite"); });
+    var sub = {}; subs.forEach(function (x) { sub[x.id] = 1; });
+    Object.keys(model.ch).filter(function (id) { return sub[id] && model.ch[id] >= 2; }).sort(function (a, b) { return model.ch[b] - model.ch[a]; }).slice(0, 6).forEach(function (id) { add(id, subTitle(id), "kept"); });
+    Object.keys(dpool.ch).filter(function (id) { return (dpool.ch[id].keep || 0) >= 2; }).forEach(function (id) { add(id, dpool.ch[id].t, "kept"); });
+    return out.slice(0, 12);
+  }
+  function seedText(sd) {
+    var inf = chInfo[sd.id] || {}, pe = dpool.ch[sd.id] || {}, sx = (dpool.seeds.filter(function (x) { return x.id === sd.id; })[0]) || {};
+    var titles = feed.items.filter(function (v) { return (v.sid || v.chId) === sd.id; }).slice(0, 12).map(function (v) { return v.title; }).join(" ");
+    return [sd.t, inf.k, inf.d, pe.d, sx.d, sx.vt, titles].join(" ");
+  }
+  // Look up named example channels once: their id, description and recent titles.
+  function resolveSeeds() {
+    var need = dpool.seeds.filter(function (x) { return !x.id && !x.fail; });
+    return need.reduce(function (p, x) {
+      return p.then(function () {
+        return api("channels", { part: "id", forHandle: x.h || ("@" + String(x.q).replace(/[^\w]/g, "")) }).then(function (j) {
+          if (j.items && j.items[0]) return j.items[0].id;
+          return api("search", { part: "snippet", type: "channel", q: x.q, maxResults: 1 }, null, 100).then(function (k) { var it = (k.items || [])[0]; return it && it.snippet ? it.snippet.channelId : ""; });
+        }).then(function (id) { if (id) x.id = id; else x.fail = 1; }).catch(function () {});
+      });
+    }, Promise.resolve()).then(function () {
+      var ids = dpool.seeds.filter(function (x) { return x.id && !x.d; }).map(function (x) { return x.id; });
+      if (!ids.length) return;
+      return api("channels", { part: "snippet,brandingSettings", id: ids.join(","), maxResults: 50 }).then(function (j) {
+        (j.items || []).forEach(function (c) { dpool.seeds.forEach(function (x) { if (x.id === c.id) { var sn = c.snippet || {}; x.t = sn.title || x.q; x.d = (String(sn.description || "").slice(0, 600) + " " + String(((c.brandingSettings || {}).channel || {}).keywords || "")).slice(0, 900) || " "; } }); });
+      }).then(function () {
+        return dpool.seeds.filter(function (x) { return x.id && !x.vt; }).reduce(function (p, x) {
+          return p.then(function () { return fetchChannelUploads({ id: x.id, title: x.t }, true).then(function (vs) { x.vt = vs.map(function (v) { return v.title; }).join(" ").slice(0, 900) || " "; }).catch(function () { x.vt = " "; }); });
+        }, Promise.resolve());
+      });
+    }).then(function () { save("sf_pool", dpool); });
+  }
+  var XSUF = ["explained", "", "engineer explains", "how it works", "deep dive", "reacts"];
+  // Searches built from what an example channel is about, rotated so each refresh asks something new.
+  function exploreQueries(seeds, n) {
+    // One source per example channel (its own words, rotated), then your topic words; taken in turns.
+    var srcs = [], got = {}, out = [];
+    seeds.forEach(function (sd) { var ws = profileWords(seedText(sd), 8); if (ws.length >= 2 && !got[sd.id]) { got[sd.id] = 1; srcs.push({ ws: ws, why: sd.t, sid: sd.id }); } });
+    topicList().forEach(function (t) { srcs.push({ ws: [t], why: t, sid: "t:" + t.toLowerCase() }); });
+    if (!srcs.length) return out;
+    var start = (dpool.n * n) % srcs.length, used = {};
+    for (var j = 0; out.length < n && j < n * 3; j++) {
+      var sr = srcs[(start + j) % srcs.length], st = dpool.xq[sr.sid] || (dpool.xq[sr.sid] = { i: 0 }), i = st.i++, q;
+      if (sr.ws.length === 1) q = sr.ws[0] + " " + XSUF[i % XSUF.length];
+      else { var a = sr.ws[i % sr.ws.length], b = sr.ws[(i + 1 + Math.floor(i / sr.ws.length)) % sr.ws.length]; if (a === b) b = sr.ws[(i + 2) % sr.ws.length]; q = a + " " + b + " " + XSUF[i % XSUF.length]; }
+      q = q.trim(); if (used[q]) continue; used[q] = 1;
+      out.push({ q: q, why: sr.why, sid: sr.sid });
+    }
+    return out;
+  }
+  // The channel test: English, 10k+ subscribers, mostly long videos, a human posting pace, not a course or coaching channel.
+  function channelVerdict(c, vids) {
+    if (c.sc >= 0 && c.sc < 10000) return "small";
+    if (c.pace != null && c.pace > 7) return "too frequent";
+    if (LECTURE_CH.test(c.t || "")) return "course channel";
+    if (c.lang && c.lang !== "en") return "language";
+    var langs = vids.filter(function (v) { return v.lang; }), en = langs.filter(function (v) { return v.lang === "en"; }).length;
+    if (langs.length && en * 2 < langs.length) return "language";
+    if (!langs.length && vids.length && vids.filter(notEnglish).length * 2 >= vids.length) return "language";
+    if (vids.length && vids.filter(studyOf).length * 2 >= vids.length) return "study";
+    if (c.dur && c.dur < 6) return "short videos";
+    var cats = {}; vids.forEach(function (v) { if (v.cat) cats[v.cat] = (cats[v.cat] || 0) + 1; });
+    var top = Object.keys(cats).sort(function (a, b) { return cats[b] - cats[a]; })[0];
+    if (top && !CAT_GOOD[top] && !CAT_OK[top]) return "category";
+    if (top && (cfg.blockCats || []).indexOf(top) >= 0) return "category";
+    return "";
+  }
+  function vetChannels(found, why) {
+    var ids = Object.keys(found).filter(function (id) { return !dpool.ch[id] && !dpool.block[id] && !mutedCh[id]; });
+    var subIds = {}; subs.forEach(function (x) { subIds[x.id] = 1; }); ids = ids.filter(function (id) { return !subIds[id]; });
+    if (!ids.length) return Promise.resolve(0);
+    var chunks = []; for (var i = 0; i < ids.length; i += 50) chunks.push(ids.slice(i, i + 50));
+    var added = 0;
+    return chunks.reduce(function (p, ch) {
+      return p.then(function () {
+        return api("channels", { part: "snippet,statistics,brandingSettings", id: ch.join(","), maxResults: 50 }).then(function (j) {
+          (j.items || []).forEach(function (it) {
+            var sn = it.snippet || {}, st = it.statistics || {}, born = Date.parse(sn.publishedAt || ""), cnt = +(st.videoCount || 0);
+            var vids = found[it.id] || [], ds = vids.filter(function (v) { return v.dur > 0; }).map(function (v) { return v.dur / 60; }).sort(function (a, b) { return a - b; });
+            var c = { t: sn.title || "", sc: st.hiddenSubscriberCount ? -1 : +(st.subscriberCount || 0), pace: isNaN(born) || !cnt ? null : Math.round(cnt / Math.max(4, (Date.now() - born) / (7 * 86400000)) * 10) / 10,
+              lang: String(sn.defaultLanguage || "").slice(0, 2).toLowerCase(), dur: ds.length ? Math.round(ds[Math.floor(ds.length / 2)]) : 0, at: Date.now(),
+              d: (String(sn.description || "").slice(0, 300) + " " + String(((it.brandingSettings || {}).channel || {}).keywords || "")).slice(0, 500) };
+            chq[it.id] = [isNaN(born) ? 0 : born, cnt, c.sc];
+            var bad = channelVerdict(c, vids);
+            if (bad) { dpool.block[it.id] = bad; return; }
+            c.why = why[it.id] || ""; c.s = 0; added++;
+            dpool.ch[it.id] = c;
+          });
+        });
+      });
+    }, Promise.resolve()).then(function () { save("sf_chq", chq); return added; });
+  }
+  // How close a pool channel is to your examples, plus what the trait model thinks of its shape.
+  function scorePool(seeds) {
+    var prof = {}; seeds.forEach(function (sd) { profileWords(seedText(sd), 40).forEach(function (w) { prof[w] = (prof[w] || 0) + 1; }); });
+    Object.keys(dpool.ch).forEach(function (id) {
+      var c = dpool.ch[id], ws = profileWords(c.t + " " + c.d + " " + (c.vt || ""), 40), hit = 0;
+      ws.forEach(function (w) { if (prof[w]) hit += 1; });
+      var tr = 0; traitsOf(id).forEach(function (t) { tr += model.tr[t] || 0; });
+      c.s = Math.round((Math.min(3, hit / 4) + 0.5 * tr + (c.keep || 0) * 0.8 - (c.nah || 0) * 1.2 + (model.ch[id] || 0) * 0.5) * 100) / 100;
+    });
+    var ids = Object.keys(dpool.ch).sort(function (a, b) { return dpool.ch[b].s - dpool.ch[a].s; });
+    ids.slice(POOL_MAX).forEach(function (id) { delete dpool.ch[id]; });
+  }
+  function poolKeep(v) { var c = dpool.ch[v.chId]; if (!c) return; c.keep = (c.keep || 0) + 1; c.s = (c.s || 0) + 0.8; save("sf_pool", dpool); }
+  function poolNah(v) {
+    var c = dpool.ch[v.chId]; if (!c) return;
+    c.nah = (c.nah || 0) + 1; c.s = (c.s || 0) - 1.2;
+    if (c.nah >= 2) { dpool.block[v.chId] = "nah"; delete dpool.ch[v.chId]; disc.items = disc.items.filter(function (x) { return x.chId !== v.chId; }); save("sf_disc", disc); setTimeout(function () { if (tab === "disc") render(); toast(v.channel + " won't appear in Discover again.", null, null); }, 900); }
+    save("sf_pool", dpool);
+  }
+  function poolDrop(id) { dpool.block[id] = "removed"; delete dpool.ch[id]; save("sf_pool", dpool); disc.items = disc.items.filter(function (x) { return x.chId !== id; }); save("sf_disc", disc); }
+  function refreshDiscover() { if (cfg.discOld) return refreshDiscoverOld(); return refreshPool(); }
+  function refreshPool() {
+    if (busy) return;
+    if (!cfg.key) { show("settings"); setStatus("Add an API key to start.", true); return; }
+    if (!refreshesLeft()) { setStatus("No Discover refreshes left today. They come back at midnight Pacific time, along with your quota.", true); return; }
+    if (quotaLeft() < 150) { setStatus("Not enough of today's free quota left for Discover. It resets at midnight Pacific time.", true); return; }
+    start();
+    var d = refreshState(); d.n++; save("sf_dref", d);
+    var found = {}, why = {}, vidsFound = [], dseen = load("sf_dseen", []), seenSet = {};
+    dseen.forEach(function (id) { seenSet[id] = 1; });
+    var after = new Date(Date.now() - DISC_AGE * 86400000).toISOString();
+    var seeds;
+    setStatus("Reading your example channels");
+    resolveSeeds().then(function () {
+      seeds = seedChannels();
+      var okN = Object.keys(dpool.ch).length;
+      // A small pool needs more searching; a full one only tops up.
+      var nq = okN < 15 ? 4 : okN < 35 ? 2 : 1;
+      nq = Math.max(0, Math.min(nq, Math.floor((quotaLeft() - 60) / 100)));
+      var qs = exploreQueries(seeds, nq);
+      return qs.reduce(function (p, q, i) {
+        return p.then(function () {
+          setStatus("Looking for channels like " + (q.why || "yours") + " (" + (i + 1) + " of " + qs.length + ")");
+          var prm = { part: "snippet", type: "video", q: q.q, maxResults: 50, order: "relevance", publishedAfter: after, relevanceLanguage: "en", safeSearch: "moderate", videoDuration: (dpool.n + i) % 2 ? "long" : "medium" };
+          return api("search", prm, null, 100).then(function (j) {
+            (j.items || []).forEach(function (it) {
+              var id = it.id && it.id.videoId, sn = it.snippet || {}; if (!id || !sn.channelId) return;
+              var t = sn.thumbnails || {};
+              var v = { id: id, title: decodeEntities(sn.title), channel: decodeEntities(sn.channelTitle), chId: sn.channelId, at: sn.publishedAt, topic: "", pool: 1, kwq: 1, thumb: (t.medium || t.high || t.default || {}).url || ("https://i.ytimg.com/vi/" + id + "/mqdefault.jpg") };
+              (found[sn.channelId] || (found[sn.channelId] = [])).push(v); if (!why[sn.channelId]) why[sn.channelId] = q.why; vidsFound.push(v);
+            });
+          });
+        });
+      }, Promise.resolve());
+    }).then(function () {
+      setStatus("Checking the channels");
+      return addDetails(vidsFound).catch(function () {}).then(function () { return vetChannels(found, why); });
+    }).then(function (added) {
+      scorePool(seeds);
+      var ids = Object.keys(dpool.ch).sort(function (a, b) { return dpool.ch[b].s - dpool.ch[a].s; }).slice(0, Math.max(0, Math.min(30, quotaLeft() - 20)));
+      var got = [], have = {};
+      vidsFound.forEach(function (v) { if (dpool.ch[v.chId] && !have[v.id]) { have[v.id] = 1; got.push(v); } });
+      setStatus("Loading recent videos from " + ids.length + " channels");
+      return ids.reduce(function (p, id, i) {
+        return p.then(function () {
+          return fetchChannelUploads({ id: id, title: dpool.ch[id].t }, true).then(function (vs) {
+            var c = dpool.ch[id]; if (!c) return;
+            if (!c.vt) c.vt = vs.map(function (v) { return v.title; }).join(" ").slice(0, 600);
+            vs.forEach(function (v) { if (!have[v.id]) { have[v.id] = 1; v.pool = 1; v.topic = ""; v.kwq = 1; got.push(v); } });
+          }).catch(function () {});
+        });
+      }, Promise.resolve()).then(function () { return got; });
+    }).then(function (got) {
+      var need = got.filter(function (v) { return !v.det; });
+      return addDetails(need).catch(function () {}).then(function () { return got; });
+    }).then(function (got) {
+      settleSkips();
+      var mw = mutedWordList(), subIds = {}; subs.forEach(function (x) { subIds[x.id] = 1; });
+      got.forEach(function (v) { var c = dpool.ch[v.chId]; v.why = c && c.why ? c.why : ""; });
+      var minDur = cfg.discLong !== false ? 600 : 0;
+      var keep = got.filter(function (v) { return dpool.ch[v.chId] && !seen[v.id] && !hidden[v.id] && ageDays(v) <= DISC_AGE && (!minDur || v.dur >= minDur) && passes(v, true, mw, subIds); });
+      keep.forEach(function (v) { v._r = affinity(v) + 3 * Math.exp(-ageDays(v) / 120) + (seenSet[v.id] ? -1.5 : 0); });
+      keep.sort(function (a, b) { return b._r - a._r; });
+      // At most four per channel, so one channel can't take over.
+      var per = {}; keep = keep.filter(function (v) { per[v.chId] = (per[v.chId] || 0) + 1; return per[v.chId] <= 4; });
+      dseen = dseen.concat(disc.items.map(function (v) { return v.id; }));
+      var m = {}, list = []; dseen.forEach(function (id) { if (!m[id]) { m[id] = 1; list.push(id); } });
+      save("sf_dseen", list.slice(-3000));
+      dpool.n++; dpool.at = Date.now(); save("sf_pool", dpool);
+      disc = { at: Date.now(), n: disc.n + 1, items: keep.slice(0, 150), mode: "pool" };
+      save("sf_disc", disc);
+      trimStore(); pruneMarks(); render();
+      if (!keep.length) setStatus(Object.keys(dpool.ch).length ? "No new videos passed the filters this time. Try again later." : "No channels passed the channel test yet. Add an example channel in Settings, under Discover and filters.", !Object.keys(dpool.ch).length);
+    }).catch(function (e) { save("sf_pool", dpool); setStatus(explain(e), true); }).then(finish);
+  }
+
+  function refreshDiscoverOld() {
     if (busy) return;
     if (!cfg.key) { show("settings"); setStatus("Add an API key to start.", true); return; }
     var topics = topicList();
@@ -2244,6 +2504,8 @@ var TOPICS = [["Woodworking","wood",["hammer","saw-blade","tree","ruler-square",
       rows.push({ label: "More like this: " + v.topic, checked: false, pick: function () { var b = load("sf_dboost", {}); b[key] = (b[key] || 0) + 1; save("sf_dboost", b); toast("Next refresh leans toward " + v.topic + ".", null, null); } });
       rows.push({ label: "Rest this keyword for 30 days", checked: false, pick: function () { var d = load("sf_dq", {}); (d[key] || (d[key] = { o: 0, p: 0, tok: "", dur: "", rest: 0 })).rest = Date.now() + 30 * 86400000; save("sf_dq", d); toast(v.topic + " is resting for 30 days.", null, null); } });
     }
+    if (v.pool && !dpool.seeds.some(function (x) { return x.id === v.chId; })) rows.push({ label: "More channels like " + v.channel, checked: false, pick: function () { dpool.seeds.push({ id: v.chId, t: v.channel, q: v.channel }); save("sf_pool", dpool); toast("Discover will look for channels like " + v.channel + ".", null, null); } });
+    if (v.pool) rows.push({ label: "Not this channel", checked: false, pick: function () { poolDrop(v.chId); render(); toast(v.channel + " won't appear in Discover again.", null, null); } });
     rows.push({ label: "Mute " + v.channel, checked: false, pick: function () { mutedCh[v.chId] = v.channel; save("sf_mutedCh", mutedCh); render(); } });
     rows.push({ label: "Not legit (AI or junk)", checked: false, pick: function () { slopTeach(v); hidden[v.id] = 1; save("sf_hidden", hidden); render(); toast("Muted " + v.channel + ". Similar videos will be filtered out.", null, null); } });
     openSheet("This video", rows, null);
@@ -3100,7 +3362,7 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
   })();
 
   // ---------- backup ----------
-  var BK_KEYS = ["sf_favCh", "sf_slop", "sf_jkb", "sf_tasteSeen", "sf_visit", "sf_folSort", "sf_folRev", "sf_cfg", "sf_subs", "sf_seen", "sf_hidden", "sf_mutedCh", "sf_model", "sf_chTags", "sf_jb", "sf_jbl", "sf_shorts", "sf_shch", "sf_rec", "sf_recNo", "sf_recYes", "sf_seeds", "sf_later", "sf_sh", "sf_unf", "sf_dboost", "sf_chTheme", "sf_tset", "sf_tags"];
+  var BK_KEYS = ["sf_pool", "sf_favCh", "sf_slop", "sf_jkb", "sf_tasteSeen", "sf_visit", "sf_folSort", "sf_folRev", "sf_cfg", "sf_subs", "sf_seen", "sf_hidden", "sf_mutedCh", "sf_model", "sf_chTags", "sf_jb", "sf_jbl", "sf_shorts", "sf_shch", "sf_rec", "sf_recNo", "sf_recYes", "sf_seeds", "sf_later", "sf_sh", "sf_unf", "sf_dboost", "sf_chTheme", "sf_tset", "sf_tags"];
   function bkMake() {
     var data = {};
     BK_KEYS.forEach(function (k) { var raw = localStorage.getItem(k); if (raw == null) return; try { data[k] = JSON.parse(raw); } catch (e) {} });
@@ -3497,7 +3759,7 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
     var meta = el("div", "meta");
     meta.appendChild(el("h3", "title", v.title));
     var nt = noteEl(v); if (nt) meta.appendChild(nt);
-    meta.appendChild(el("div", "sub", v.channel + " · " + ago(new Date(v.at).getTime()) + (v.views != null ? " · " + fmtCount(v.views) + " views" : "") + (v.topic ? " · " + v.topic : "")));
+    meta.appendChild(el("div", "sub", v.channel + " · " + ago(new Date(v.at).getTime()) + (v.views != null ? " · " + fmtCount(v.views) + " views" : "") + (v.topic ? " · " + v.topic : v.pool && v.why ? " · like " + v.why : "")));
     a.appendChild(meta);
 
     var acts = el("div", "acts");
@@ -3508,7 +3770,7 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
     b.addEventListener("click", function (ev) {
       ev.preventDefault(); ev.stopPropagation();
       var turningOn = seen[v.id] !== 1, d = turningOn ? stampFx(a, b, "keep") : 0;
-      if (turningOn) learn(v, 1);
+      if (turningOn) { learn(v, 1); if (v.pool) poolKeep(v); }
       mark(v.id, turningOn, a);
       b.setAttribute("aria-pressed", String(seen[v.id] === 1));
       if (seen[v.id]) kept[v.id] = 1; else delete kept[v.id];
@@ -3520,7 +3782,7 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
       ev.preventDefault(); ev.stopPropagation();
       if (a.classList.contains("leaving")) return;
       hidden[v.id] = 1; save("sf_hidden", hidden);
-      learn(v, -1.5);
+      learn(v, -1.5); if (v.pool) poolNah(v);
       var d = stampFx(a, x, "nah");
       if (d) { a.classList.add("leaving"); veilFx(a, d); setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, d + 300); } else render();
       toast("Hidden. You will see less like it.", "Mute " + v.channel, function () {
@@ -3533,7 +3795,7 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
       hb.setAttribute("aria-label", "Favorite channel " + v.channel); hb.setAttribute("aria-pressed", String(!!favCh[fk]));
       hb.addEventListener("click", function (ev) {
         ev.preventDefault(); ev.stopPropagation();
-        if (favCh[fk]) delete favCh[fk]; else favCh[fk] = 1; save("sf_favCh", favCh);
+        if (favCh[fk]) delete favCh[fk]; else { favCh[fk] = 1; bump(model.ch, fk, 1.5); save("sf_model", model); } save("sf_favCh", favCh);
         if (favOnly) { render(); return; }
         Array.prototype.forEach.call(document.querySelectorAll(".vid"), function (c) {
           var cv = c._v; if (!cv || (cv.sid || cv.chId) !== fk) return;
@@ -3543,7 +3805,7 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
       });
       acts.appendChild(hb); if (favCh[fk]) a.classList.add("isfav");
     }
-    if ((tab === "disc" && v.topic) || tab === "srch") {
+    if ((tab === "disc" && (v.topic || v.pool)) || tab === "srch") {
       var mo = el("button", "act-btn"); mo.type = "button"; mo.setAttribute("aria-label", "More options");
       mo.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>';
       mo.addEventListener("click", function (ev) { ev.preventDefault(); ev.stopPropagation(); discMenu(v); });
@@ -3597,7 +3859,8 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
     topicList().concat(searchTopics()).forEach(function (t) { topicSet[t.toLowerCase()] = 1; });
     var items = src.items.filter(function (v) {
       if (!passes(v, isDisc, mw, subIds)) return false;
-      if (isDisc && !topicSet[(v.topic || "").toLowerCase()]) return false;
+      if (isDisc && !v.pool && !topicSet[(v.topic || "").toLowerCase()]) return false;
+      if (isDisc && v.pool && (!dpool.ch[v.chId] || (cfg.discLong !== false && v.dur && v.dur < 600))) return false;
       if (hideSeen && seen[v.id] && !kept[v.id]) return false;
       if (!isDisc && favOnly && !favCh[v.sid || v.chId]) return false;
       if (!isDisc && qfLen === "short" && !(v.dur > 0 && v.dur < 600)) return false;
@@ -3608,14 +3871,14 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
 
     $("refreshBtn").classList.toggle("off", isDisc && refreshesLeft() === 0);
 
-    if (isDisc && !topicList().length && !searchTopics().length) {
+    if (isDisc && cfg.discOld && !topicList().length && !searchTopics().length) {
       setStatus("");
       box.appendChild(el("p", "empty", "Add a few topics in settings, such as astronomy or synth music, and Discover will find recent videos on them."));
       return;
     }
     if (isDisc) {
-      if (src.at) info(items.length + " picks from your topics. Updated " + ago(src.at) + ".");
-      else setStatus("Tap refresh to search your topics.");
+      if (src.at) info(items.length + (src.mode === "pool" ? " picks from " + Object.keys(dpool.ch).length + " channels like yours" : " picks from your topics") + ". Updated " + ago(src.at) + ".");
+      else setStatus(cfg.discOld ? "Tap refresh to search your topics." : "Tap refresh to find channels like the ones you watch.");
     } else if (src.at) {
       setStatus("");
     }
@@ -3641,7 +3904,7 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
       items.sort(function (a, b) { return b._r - a._r; });
       if (isDisc) {
         var by = {}, order = [], mixed = [], more = true;
-        items.forEach(function (v) { var t = (v.topic || "").toLowerCase(); if (!by[t]) { by[t] = []; order.push(t); } by[t].push(v); });
+        items.forEach(function (v) { var t = v.pool ? "c:" + v.chId : (v.topic || "").toLowerCase(); if (!by[t]) { by[t] = []; order.push(t); } by[t].push(v); });
         for (var i = 0; more; i++) {
           more = false;
           order.forEach(function (t) { if (by[t][i]) { mixed.push(by[t][i]); more = true; } });
@@ -3668,7 +3931,7 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
     setStatus("");
     render();
     if (t === "juke" && prevTab !== "juke") jukeOpen();
-    if (t === "disc" && !disc.items.length && topicList().length) refreshDiscover();
+    if (t === "disc" && !disc.items.length && (cfg.discOld ? topicList().length : cfg.key)) refreshDiscover();
   }
 
   // ---------- settings ----------
@@ -3699,6 +3962,35 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
     var all = load("sf_testhook", false);
     Array.prototype.forEach.call(document.querySelectorAll("details.sgrp"), function (d) { d.open = all || (d.getAttribute("data-g") === "acct" && !(cfg.key && subs.length)); });
   }
+  function poolRow(label, sub, btnTxt, onClick) {
+    var r = el("div", "pool-row"), tx = el("div", "pool-tx"); tx.appendChild(el("div", "pool-t", label)); if (sub) tx.appendChild(el("div", "hint", sub)); r.appendChild(tx);
+    var b = el("button", "btn ghost small", btnTxt); b.type = "button"; b.addEventListener("click", onClick); r.appendChild(b); return r;
+  }
+  function fmtSubs(n) { return n < 0 ? "hidden size" : fmtCount(n) + " subscribers"; }
+  function poolDraw() {
+    var sb = $("poolSeeds"), pl = $("poolList"); if (!sb) return; sb.textContent = ""; pl.textContent = "";
+    dpool.seeds.forEach(function (x, i) {
+      sb.appendChild(poolRow(x.t || x.q, x.fail ? "Not found on YouTube" : x.id ? "" : "Looked up on the next Discover refresh", "Remove", function () { dpool.seeds.splice(i, 1); save("sf_pool", dpool); poolDraw(); }));
+    });
+    var auto = seedChannels().filter(function (x) { return x.why !== "named"; });
+    if (auto.length) sb.appendChild(el("div", "hint", "Also used: " + auto.map(function (x) { return x.t; }).join(", ") + " (your favorites and the channels you keep)."));
+    var ids = Object.keys(dpool.ch).sort(function (a, b) { return (dpool.ch[b].s || 0) - (dpool.ch[a].s || 0); });
+    $("poolN").textContent = "(" + ids.length + ")";
+    if (!ids.length) pl.appendChild(el("div", "hint", "None yet. Refresh Discover to find some."));
+    ids.forEach(function (id) {
+      var c = dpool.ch[id];
+      pl.appendChild(poolRow(c.t, fmtSubs(c.sc) + (c.dur ? " · videos about " + c.dur + " min" : "") + (c.why ? " · like " + c.why : ""), "Remove", function () { poolDrop(id); poolDraw(); render(); }));
+    });
+  }
+  $("poolAddBtn").addEventListener("click", function () {
+    var raw = $("poolAdd").value.trim(); if (!raw) return;
+    if (!cfg.key) { setStatus("Add an API key first.", true); return; }
+    resolveChannelId(raw).then(function (id) {
+      if (dpool.seeds.some(function (x) { return x.id === id; })) { toast("That channel is already an example.", null, null); return; }
+      delete dpool.block[id]; dpool.seeds.push({ id: id, q: raw, t: raw }); save("sf_pool", dpool);
+      return api("channels", { part: "snippet", id: id }).then(function (j) { var it = (j.items || [])[0]; if (it) dpool.seeds.forEach(function (x) { if (x.id === id) x.t = (it.snippet || {}).title || raw; }); save("sf_pool", dpool); }).catch(function () {});
+    }).then(function () { $("poolAdd").value = ""; poolDraw(); toast("Added. Discover will look for channels like it on the next refresh.", null, null); }).catch(function (e) { toast(explain(e), null, null); });
+  });
   function fillSettings() {
     sgrpSet(); fontDraw(); refLines();
     $("apiKey").value = cfg.key || "";
@@ -3707,7 +3999,7 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
     $("topics").value = cfg.topics || "";
     $("minViews").value = cfg.minViews != null ? cfg.minViews : 25000; $("refreshCap").value = cfg.refreshCap || 4;
     $("mutedWords").value = cfg.mutedWords || "";
-    $("discStrict").checked = cfg.discStrict !== false; $("favFirst").checked = cfg.favFirst !== false; $("slopOn").checked = cfg.slop !== false; $("hideShorts").checked = cfg.hideShorts !== false; renderShCh(); renderTaste($("tasteSet"), 6, false);
+    $("discStrict").checked = cfg.discStrict !== false; $("discLong").checked = cfg.discLong !== false; $("discOld").checked = !!cfg.discOld; poolDraw(); $("favFirst").checked = cfg.favFirst !== false; $("slopOn").checked = cfg.slop !== false; $("hideShorts").checked = cfg.hideShorts !== false; renderShCh(); renderTaste($("tasteSet"), 6, false);
     $("openInApp").checked = !!cfg.openInApp;
     $("sway").checked = cfg.sway !== false; $("srchInf").checked = cfg.srchInf !== false; $("favMusic").value = cfg.favMusic || "";
     $("lightMode").checked = !!light.on;
@@ -3743,7 +4035,7 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
       blockCats: blocked,
       hideShorts: $("hideShorts").checked,
       openInApp: $("openInApp").checked,
-      sway: $("sway").checked, srchInf: $("srchInf").checked, favMusic: $("favMusic").value.trim(), font: cfg.font || "", slop: $("slopOn").checked, favFirst: $("favFirst").checked, discStrict: $("discStrict").checked,
+      sway: $("sway").checked, srchInf: $("srchInf").checked, favMusic: $("favMusic").value.trim(), font: cfg.font || "", slop: $("slopOn").checked, favFirst: $("favFirst").checked, discStrict: $("discStrict").checked, discLong: $("discLong").checked, discOld: $("discOld").checked,
       v2: 1
     };
     save("sf_cfg", cfg);
@@ -3895,7 +4187,7 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
   }
 
   // ---------- card physics: one pendulum, pushed by scrolling ----------
-  var VERSION = 57;
+  var VERSION = 58;
   // a = current angle, w = angular speed, rest = where gravity wants the card (always 0). Stepped at a fixed 60 per second.
   var ph = { a: 0, w: 0, b: 0, bv: 0, hist: [], rest: 0, y: window.scrollY || 0, t: 0, raf: 0, last: 0, acc: 0 };
   var BOB_SPRING = 0.05, BOB_DAMP = 0.90, BOB_MAX = 2, LAG = 4;
@@ -4117,7 +4409,7 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
 
   // ---------- diagnostics (no key, token or watch history) ----------
   function clean(t) { return String(t).replace(/AIza[\w-]+/g, "[key]").replace(/ya29\.[\w.-]+/g, "[token]").replace(/([?&](?:key|access_token)=)[^&\s"]+/g, "$1[x]"); }
-  if (load("sf_testhook", false)) window.__sf = { discWhy: discWhy, subsAuto: subsAuto, slopOf: slopOf, slopTitle: slopTitle, slopW: function () { return slop.w; }, jkFixV: function (id, kind) { var v = jkList.filter(function (x) { return x.id === id; })[0]; if (!v) return null; var f = jkFix(v, kind); render(); return f; }, jkKw: jkKw, jkFeat: jkFeat, jkFixes: function () { return jkb.fix; }, jkState: function () { return { sel: jkSel, id: jkList[jkSel] && jkList[jkSel].id, n: jkList.length, ids: jkList.map(function (v) { return v.id; }), up: jkList[jkUpNext] && jkList[jkUpNext].id }; }, inviteMake: inviteMake, quotaUsed: function () { return quotaUsed(); }, jkKind: jkKind, jkBandOf: jkBandOf, jukeQueries: jukeQueries, pvEnd: function () { pvEnded(); }, pvState: function () { return { id: pvV && pvV.id, st: pvSt }; }, shLog: SHLOG, shSet: function (t, d) { shT = t; shDur = d; }, noteEl: noteEl, searchTopics: searchTopics, pickTopics: pickTopics, topicList: topicList, setCfg: function (k, v) { cfg[k] = v; }, setDiscN: function (n) { disc.n = n; } };
+  if (load("sf_testhook", false)) window.__sf = { pool: function () { return dpool; }, model: function () { return model; }, traitsOf: function (id) { return traitsOf(id); }, phrases: phrases, channelVerdict: channelVerdict, discWhy: discWhy, subsAuto: subsAuto, slopOf: slopOf, slopTitle: slopTitle, slopW: function () { return slop.w; }, jkFixV: function (id, kind) { var v = jkList.filter(function (x) { return x.id === id; })[0]; if (!v) return null; var f = jkFix(v, kind); render(); return f; }, jkKw: jkKw, jkFeat: jkFeat, jkFixes: function () { return jkb.fix; }, jkState: function () { return { sel: jkSel, id: jkList[jkSel] && jkList[jkSel].id, n: jkList.length, ids: jkList.map(function (v) { return v.id; }), up: jkList[jkUpNext] && jkList[jkUpNext].id }; }, inviteMake: inviteMake, quotaUsed: function () { return quotaUsed(); }, jkKind: jkKind, jkBandOf: jkBandOf, jukeQueries: jukeQueries, pvEnd: function () { pvEnded(); }, pvState: function () { return { id: pvV && pvV.id, st: pvSt }; }, shLog: SHLOG, shSet: function (t, d) { shT = t; shDur = d; }, noteEl: noteEl, searchTopics: searchTopics, pickTopics: pickTopics, topicList: topicList, setCfg: function (k, v) { cfg[k] = v; }, setDiscN: function (n) { disc.n = n; } };
   function diagText() {
     var sz = {}, tot = 0;
     try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i), n = (localStorage.getItem(k) || "").length; if (k.indexOf("sf_") === 0) { sz[k.slice(3)] = n; tot += n; } } } catch (e) {}
@@ -4226,6 +4518,7 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
   function pvEnded() {
     var cur = pvV; if (!cur) return;
     if (pvJuke) { if (jkAuto) jkSkip(); return; }
+    if (!cur.short) learn(cur, 0.5);
     if (isSaved(cur.id)) { later = later.filter(function (x) { return x.id !== cur.id; }); save("sf_later", later); setSavedTags(cur.id, false); renderLater(true); pvLaterBtn(); }
     var n = pvNextPick();
     if (!n) return;

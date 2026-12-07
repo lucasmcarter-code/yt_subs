@@ -4,7 +4,7 @@ A private, single-page front end for YouTube. It shows your subscriptions as a w
 
 Live app: https://lucasmcarter-code.github.io/yt_subs/
 
-Current version: 57
+Current version: 58
 
 ## What it does
 
@@ -17,6 +17,8 @@ Current version: 57
 - **Favorite channels**: tap the heart on a Subs card to make its channel a favorite. Favorites' videos come first within each day (a Settings switch turns this off), cards show a small heart, and the **Favorites** chip shows only them. Opening a video marks it watched; only the check makes it a Keeper and teaches your taste.
 - **Pull to refresh** works on Subs and Discover.
 - **Subscription list stays current**: the app re-reads your YouTube subscriptions on opening, on every refresh and after each sync (at most once every 30 minutes) and removes channels you have unsubscribed from. With Google import, this uses the sync sign-in, which also asks for read-only YouTube access.
+- **Discover finds channels, not keywords**: it starts from example channels (T. Folse Nuclear and Practical Engineering to begin with, plus your favorites and the channels you keep), searches for channels like them, and only lets in channels that pass a channel test: English, 10,000+ subscribers, mostly long videos, a human posting pace, not a course or coaching channel. Discover then shows those channels' recent videos (up to 3 years old, 10 minutes or longer by default), at most four per channel, each marked with the example it is like. Two Nahs on a channel remove it for good. Settings → Discover and filters lists the examples and the pool, lets you add an example by handle or remove a channel, and has switches for the 10-minute minimum and for the old topic-word Discover.
+- **Learning**: Keeper, Nah, favorites and finishing a video in the in-app player teach a taste model of channels, categories, title words, two-word phrases and channel traits (typical length, posting pace, size). Older lessons fade a little each week.
 - **Discover rules**: Discover keeps English videos only, leaves out test prep, exam material and lectures, and only shows channels with 10,000+ subscribers. A Settings switch turns these off.
 - **Quality filter**: Discover, Search and Shorts leave out AI-made and content-farm videos, using YouTube's altered-content label, channel age and upload rate, clickbait title patterns, and a **Not legit** button that mutes the channel and teaches a word filter. Channels you subscribe to are not affected in Discover or Search. A Settings switch turns it off.
 - **Bell**: notices such as quota use, sync status and new versions.
