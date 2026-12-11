@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-T5RYA2JgFv5PaHxiYX1vYyBftnInKDAkInl/hl1blVA=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.ytimg.com https://*.ggpht.com https://*.googleusercontent.com; connect-src 'self' https://www.googleapis.com/youtube/v3/ https://www.googleapis.com/drive/v3/ https://www.googleapis.com/upload/drive/v3/ https://musicbrainz.org/ws/2/ https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/ https://www.youtube.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3LHqZhfUtxUL6w8Lt9tQvwCdgZHKshM3qhwV7K6wzfY=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.ytimg.com https://*.ggpht.com https://*.googleusercontent.com; connect-src 'self' https://www.googleapis.com/youtube/v3/ https://www.googleapis.com/drive/v3/ https://www.googleapis.com/upload/drive/v3/ https://musicbrainz.org/ws/2/ https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/ https://www.youtube.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>North Star</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -4187,7 +4187,7 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
   }
 
   // ---------- card physics: one pendulum, pushed by scrolling ----------
-  var VERSION = 58;
+  var VERSION = 59;
   // a = current angle, w = angular speed, rest = where gravity wants the card (always 0). Stepped at a fixed 60 per second.
   var ph = { a: 0, w: 0, b: 0, bv: 0, hist: [], rest: 0, y: window.scrollY || 0, t: 0, raf: 0, last: 0, acc: 0 };
   var BOB_SPRING = 0.05, BOB_DAMP = 0.90, BOB_MAX = 2, LAG = 4;
@@ -4928,7 +4928,25 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
       });
       if (list.length > 10) { var m = el("button", "cb-more", open ? "Show fewer" : "+" + (list.length - 10) + " more"); m.type = "button"; m.addEventListener("click", function () { open = !open; draw(); }); chips.appendChild(m); }
     }
+    // A pasted list ("Thrice, Braid, Foxing" or one per line) adds each name. Names that really contain a comma stay whole.
+    function addMany(raw) {
+      var keep = ["Football, etc."]; ["own", "sim", "never"].forEach(function (l) { jkb[l].forEach(function (n) { if (n.indexOf(",") >= 0) keep.push(n); }); });
+      var txt = String(raw || ""), saved = [];
+      keep.forEach(function (n) { var re = new RegExp(n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"); txt = txt.replace(re, function (m) { saved.push(m); return "\u0001" + (saved.length - 1) + "\u0001"; }); });
+      var names = txt.split(/[,;\n\r]+/).map(function (x) { return x.replace(/\u0001(\d+)\u0001/g, function (_, i) { return saved[+i]; }).trim().replace(/\s+/g, " "); }).filter(Boolean);
+      inp.value = ""; dd.hidden = true; dd.textContent = ""; sel = -1;
+      var got = {}, added = 0, dup = 0;
+      jkb[listName].forEach(function (n) { got[jkNorm(n)] = 1; });
+      names.slice(0, 300).forEach(function (n) { var k = jkNorm(n); if (!k || got[k]) { dup++; return; } got[k] = 1; jkb[listName].unshift(n); added++; });
+      if (added) { jkbChanged(); draw(); }
+      toast("Added " + added + " band" + (added === 1 ? "" : "s") + (dup ? ", skipped " + dup + " already on the list" : "") + ".", null, null);
+    }
+    inp.addEventListener("paste", function (e) {
+      var t = ""; try { t = (e.clipboardData || window.clipboardData).getData("text"); } catch (er) {}
+      if (/[,;\n]/.test(t)) { e.preventDefault(); addMany(inp.value + " " + t); }
+    });
     function add(name) {
+      if (/[;\n]|,.*\S/.test(String(name || "")) && !/^\s*football, etc\.?\s*$/i.test(name)) { addMany(name); return; }
       name = String(name || "").trim().replace(/\s+/g, " "); inp.value = ""; dd.hidden = true; dd.textContent = ""; sel = -1; if (!name) return;
       var k = jkNorm(name); if (jkb[listName].some(function (n) { return jkNorm(n) === k; })) { toast(name + " is already on that list.", null, null); return; }
       jkb[listName].unshift(name); jkbChanged(); draw();
