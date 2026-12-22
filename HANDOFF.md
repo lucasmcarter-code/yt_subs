@@ -11,6 +11,20 @@ Read this first in every new chat about North Star. Update it at the end of ever
 - **Not the live app:** the artifact "North Star Studio" (`82e14655-8653-4746-bf26-9213dbd4d84f`) is an older copy from 17 Nov.
 - **Feature list:** `README.md` (keep "Current version" there in step with the app).
 
+## Preview of the new design (22 Dec 2026)
+
+- **Preview link:** https://lucasmcarter-code.github.io/yt_subs/preview.html (V60 preview). The live app, `index.html`, is unchanged at V59.
+- **How it is made:** `preview.html` is generated. Run `python3 build.py` inside `tools/preview/`. It copies `index.html`, adds `ns2.css` and `ns2.js`, makes a few small text swaps and recomputes the script hash in the Content-Security-Policy line. Edit those three files, never `preview.html` by hand.
+- **Shares data with the live app:** same browser storage and sync, so Keep, Nah and favorites made in the preview are real. New keys: `cfg.look` (colors, synced with settings) and `sf_pop` (each Discover channel's most popular video, kept 7 days).
+- **In the preview:** Forest colors and the Figtree font; Today page on the Subs tab (favorite circles, big video, four more, New channels, New music, then the full list); press and hold (or right-click) for Keep, Nah, Watch later and favorite; Settings, Look: 12 color sets, make your own, day and night; Discover shows each suggested channel with its most popular video.
+- **Not done yet:** Following, Jukebox and Shorts keep their old layout in the new colors. Mac and TV layouts are untouched apart from colors. "Follow" opens the channel on YouTube, because the app's sign-in is read-only.
+- **Design mockups:** artifact "North Star redesign mockup" (`013a4bfb-108b-4019-8f3d-2d6f6eb2041d`), first page "The whole app".
+
+## Facts
+
+- 22 Dec 2026: owner picked the Daily edition layout, Forest by day and Graphite at night, the Clean (Figtree) font, press and hold for Keep and Nah on phones, real buttons on the TV, circles that open all of a channel's new videos, and Keep saving only the video shown.
+- 22 Dec 2026: tested in a phone-size browser with sample data and no network: Today, press and hold, Keep, Nah, the channel list, Discover cards, the Colors setting and night colors worked with no script errors. Not tested: a real iPhone, real YouTube data, the most-popular-video lookup (it tries the `UULP` playlist first, then scans up to 200 uploads), sync of `cfg.look`, the Mac and TV.
+
 ## Working rules
 
 - Push to `main` only after the owner's Go for that build; Pages redeploys from `main`.
@@ -28,3 +42,4 @@ Size, estimate and actual minutes for each build. Every five rows, copy them int
 
 | Version | What | Size | Est | Actual | Model |
 |---|---|---|---|---|---|
+| V60 preview | New design in preview.html: look, Today, press and hold, Colors, Discover sample videos | Large | 50 | 9 | Fable 5.2 |
