@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3LHqZhfUtxUL6w8Lt9tQvwCdgZHKshM3qhwV7K6wzfY=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.ytimg.com https://*.ggpht.com https://*.googleusercontent.com; connect-src 'self' https://www.googleapis.com/youtube/v3/ https://www.googleapis.com/drive/v3/ https://www.googleapis.com/upload/drive/v3/ https://musicbrainz.org/ws/2/ https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/ https://www.youtube.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Dll/NX8vVGlxPVUgVNi21CmJA9cIgcDeb1tb24V9vzU=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.ytimg.com https://*.ggpht.com https://*.googleusercontent.com; connect-src 'self' https://www.googleapis.com/youtube/v3/ https://www.googleapis.com/drive/v3/ https://www.googleapis.com/upload/drive/v3/ https://musicbrainz.org/ws/2/ https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/ https://www.youtube.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>North Star</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Caveat:wght@600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Caveat:wght@600;700&family=Figtree:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); }
@@ -612,6 +612,117 @@ details.sgrp[open] > summary { color: var(--accent); }
 .pool-tx { flex: 1; min-width: 0; }
 .pool-t { font-weight: 600; overflow-wrap: anywhere; }
 .pool-row .hint { margin: 2px 0 0; }
+
+/* ===== V60 preview: Daily edition look ===== */
+:root { --font-display: "Figtree", system-ui, sans-serif; --font-body: "Figtree", -apple-system, system-ui, sans-serif; --ns-nav: #0C2A20; --bg: #12382B; --surface: #1D4B3B; --ink: #F3F1E6; --muted: #B7CEC1; --line: #2F5A4A; --accent: #F2CB57; --accent-ink: #26230C; --paper: #1D4B3B; --pink: #F3F1E6; --pmuted: #B7CEC1; }
+.field[hidden], .check[hidden] { display: none; }
+.brand { font-family: var(--font-body); font-weight: 700; font-size: 18px; letter-spacing: -0.01em; gap: 8px; }
+.brand svg { width: 24px; height: 24px; }
+.brand svg path:first-child { fill: var(--accent); }
+.brand svg path:last-child { fill: var(--bg); }
+.tabs { background: var(--ns-nav); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28); }
+.tab { font-size: 12px; height: 58px; color: var(--muted); }
+.tab[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
+.day { font-family: var(--font-body); font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin: 30px 0 14px; }
+.day small { font-family: inherit; font-size: 15px; font-weight: 400; margin-left: 8px; }
+.vid { background: none; color: var(--ink); padding: 0; border-radius: 0; box-shadow: none; transform: none !important; will-change: auto !important; }
+.vid::before { display: none; }
+.vid:active { background: none; }
+.thumb { border-radius: 18px; }
+.title { font-family: var(--font-body); font-weight: 600; font-size: 17px; line-height: 1.28; letter-spacing: 0; }
+.sub { color: var(--muted); font-size: 15px; }
+.act-btn { background: var(--surface); color: var(--muted); }
+.list { gap: 26px; }
+.chip { border-radius: 20px; }
+.f-card, .stk { transform: none !important; will-change: auto !important; }
+.f-card, .stk-card, .later-card { border-radius: 20px; box-shadow: none; }
+.f-card::before { display: none; }
+.stk .back1, .stk .back2 { display: none; }
+.f-photo { border-radius: 14px; }
+.later-card .thumb { border-radius: 12px; }
+.f-h { font: 700 28px/1.1 var(--font-body); letter-spacing: -0.02em; }
+.f-name { font: 700 17px/1.2 var(--font-body); }
+.ch-name { font: 700 24px/1.1 var(--font-body); }
+.sh h4 { font: 700 22px/1.1 var(--font-body); }
+@media (hover: none) { body:not(.tv) .vid .acts { display: none; } body:not(.tv) .vid { grid-template-columns: 1fr; } }
+#todayBox { padding-top: 2px; }
+.ns-date { color: var(--muted); font-size: 16px; margin: 0; }
+.ns-faces { display: flex; gap: 16px; overflow-x: auto; margin: 0 -18px; padding: 12px 18px 6px; scrollbar-width: none; }
+.ns-faces::-webkit-scrollbar { display: none; }
+.ns-face { flex: none; width: 66px; border: 0; background: none; padding: 0; text-align: center; color: var(--ink); }
+.ns-face i { display: block; position: relative; width: 66px; height: 66px; font-style: normal; }
+.ns-av { width: 66px; height: 66px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--surface); color: var(--ink); font-weight: 700; font-size: 24px; }
+.ns-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ns-av.sm { width: 48px; height: 48px; font-size: 18px; flex: none; }
+.ns-n { position: absolute; right: -3px; bottom: -3px; min-width: 25px; height: 25px; box-sizing: border-box; border: 2px solid var(--bg); border-radius: 13px; background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 14px; display: grid; place-items: center; }
+.ns-fn { display: block; margin: 7px -8px 0; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ns-lead { margin-top: 16px; }
+.ns-lead .thumb { border-radius: 24px; }
+.ns-lead .title { font-size: 27px; font-weight: 700; line-height: 1.14; letter-spacing: -0.02em; margin-top: 4px; }
+.ns-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 16px; margin-top: 28px; }
+.ns-grid .title { font-size: 16px; -webkit-line-clamp: 3; }
+.ns-grid .sub { font-size: 14px; }
+.ns-grid .badge { right: 7px; bottom: 7px; font-size: 12px; }
+.ns-grid .acts { display: none; }
+.ns-grid .vid { grid-template-columns: 1fr; }
+.ns-many { position: absolute; left: 10px; top: 10px; background: rgba(8, 14, 13, 0.82); color: #fff; font-weight: 600; font-size: 13px; padding: 3px 9px; border-radius: 999px; }
+.ns-hint { color: var(--muted); font-size: 15px; margin: 22px 0 0; }
+@media (hover: hover) { .ns-hint { display: none; } }
+.ns-panel { background: var(--surface); border-radius: 28px; padding: 12px 18px; margin: 14px -6px 0; }
+.ns-ph { display: flex; align-items: center; justify-content: space-between; }
+.ns-ph h2 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+.ns-more { min-height: 44px; border: 0; background: none; color: var(--accent); font-weight: 600; font-size: 16px; padding: 0; }
+.ns-r { display: flex; align-items: center; gap: 12px; min-height: 66px; }
+.ns-r .tx { flex: 1; min-width: 0; }
+.ns-r b { font-weight: 600; font-size: 17px; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ns-r small { display: block; font-size: 15px; color: var(--muted); margin-top: 2px; }
+.ns-pill { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 24px; padding: 0 17px; background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 15px; text-decoration: none; }
+.ns-ghost { background: var(--bg); color: var(--ink); }
+.ns-play { width: 46px; height: 46px; flex: none; border: 0; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; padding: 0; }
+.ns-play svg { width: 18px; height: 18px; fill: currentColor; }
+.ns-end { text-align: center; color: var(--muted); margin: 28px 0 0; }
+.ns-because { font-weight: 600; margin: 22px 0 0; }
+.ns-chan { padding: 12px 12px 18px; }
+.ns-chan > h3 { margin: 14px 6px 0; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
+.ns-chan > p { margin: 6px 6px 0; color: var(--muted); }
+.ns-chan .vid .meta { padding: 0 6px; }
+.ns-chan .vid .acts { padding-right: 6px; }
+.ns-btns { display: flex; gap: 8px; margin: 14px 6px 0; }
+.ns-btns .ns-pill { min-height: 48px; font-size: 16px; }
+.ns-btns .ns-pill:first-child { flex: 1; }
+.ns-slot { aspect-ratio: 16 / 9; border-radius: 18px; background: var(--bg); display: grid; place-items: center; color: var(--muted); font-size: 15px; text-align: center; padding: 0 20px; }
+.ns-hold { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 14px calc(env(safe-area-inset-bottom) + 18px); }
+.ns-veil { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: rgba(0, 0, 0, 0.72); }
+.ns-hc { position: relative; width: 100%; max-width: 520px; margin: 0 auto; }
+.ns-hcard { background: var(--surface); color: var(--ink); border-radius: 28px; padding: 12px; }
+.ns-hcard img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 18px; display: block; }
+.ns-hcard b { display: block; font-size: 20px; line-height: 1.2; font-weight: 700; margin: 12px 6px 0; }
+.ns-hcard small { display: block; color: var(--muted); font-size: 16px; margin: 4px 6px 6px; }
+.ns-two { display: flex; gap: 10px; margin-top: 12px; }
+.ns-big { flex: 1; min-height: 88px; border: 0; border-radius: 24px; text-align: left; padding: 14px 16px; font-size: 20px; font-weight: 700; }
+.ns-big small { display: block; font-size: 15px; font-weight: 400; margin-top: 2px; }
+.ns-big.k { background: var(--accent); color: var(--accent-ink); }
+.ns-big.n { background: var(--ink); color: var(--bg); }
+.ns-opts { background: var(--surface); border-radius: 24px; margin-top: 10px; padding: 0 18px; }
+.ns-opt { display: block; width: 100%; min-height: 52px; border: 0; border-top: 1px solid var(--line); background: none; color: var(--ink); font-size: 17px; text-align: left; padding: 0; }
+.ns-opt:first-child { border-top: 0; }
+.ns-over { position: fixed; inset: 0; z-index: 25; background: var(--bg); overflow-y: auto; padding: calc(env(safe-area-inset-top) + 10px) 18px 120px; }
+.ns-over > div { max-width: 684px; margin: 0 auto; }
+.ns-back { min-height: 46px; border: 0; background: none; color: var(--accent); font-weight: 600; font-size: 17px; padding: 0; }
+.ns-oh { display: flex; align-items: center; gap: 16px; margin: 10px 0 22px; }
+.ns-oh h2 { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+.ns-oh small { display: block; color: var(--muted); font-size: 16px; margin-top: 4px; }
+.lk-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 10px; margin-top: 10px; }
+.lk-sw { border: 0; background: none; padding: 0; text-align: left; color: var(--ink); font-weight: 600; font-size: 14px; }
+.lk-sw i { display: flex; align-items: center; justify-content: space-between; height: 58px; border-radius: 16px; padding: 0 12px; font-style: normal; font-size: 22px; font-weight: 700; margin-bottom: 6px; box-shadow: 0 0 0 1.5px var(--line); }
+.lk-sw[aria-pressed="true"] i { box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--ink); }
+.lk-sw u { width: 26px; height: 26px; border-radius: 50%; }
+.lk-dots { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px 10px; margin: 8px 0 14px; }
+.lk-dot { width: 44px; height: 44px; border-radius: 50%; border: 0; padding: 0; justify-self: center; box-shadow: 0 0 0 1.5px var(--line); }
+.lk-dot[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--ink); }
+.lk-dot:disabled { opacity: 0.22; }
+.lk-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+.lk-h { font-weight: 700; margin: 16px 0 0; }
 </style>
 </head>
 <body>
@@ -620,7 +731,7 @@ details.sgrp[open] > summary { color: var(--accent); }
 <header class="bar">
   <div class="wrap">
     <div class="bar-row">
-      <h1 class="brand"><svg viewBox="-60 -60 120 120" width="34" height="34" role="img" aria-label="North Star logo"><path d="M0,-50 Q7,-7 50,0 Q7,7 0,50 Q-7,7 -50,0 Q-7,-7 0,-50Z" fill="#C98B6B"/><path d="M-7,-11 L12,0 L-7,11Z" fill="#18181B"/></svg>NORTH STAR</h1>
+      <h1 class="brand"><svg viewBox="-60 -60 120 120" width="34" height="34" role="img" aria-label="North Star logo"><path d="M0,-50 Q7,-7 50,0 Q7,7 0,50 Q-7,7 -50,0 Q-7,-7 0,-50Z" fill="#C98B6B"/><path d="M-7,-11 L12,0 L-7,11Z" fill="#18181B"/></svg>North Star</h1>
       <button class="icon-btn" id="tabSrch" type="button" aria-label="Search" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
       <button class="icon-btn" id="refreshBtn" type="button" aria-label="Refresh feed">
         <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/></svg>
@@ -638,7 +749,7 @@ details.sgrp[open] > summary { color: var(--accent); }
   <section id="feedView" hidden>
     <button class="top-btn" id="topBtn" type="button" aria-label="Back to top" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/></svg></button>
     <div class="tabs" role="tablist">
-      <button class="tab" id="tabSubs" type="button" role="tab" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/></svg>Subs</button>
+      <button class="tab" id="tabSubs" type="button" role="tab" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/></svg>Today</button>
       <button class="tab" id="tabDisc" type="button" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>Discover</button>
       <button class="tab" id="tabFollow" type="button" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17.5" cy="8" r="2.5"/><path d="M17.5 13.5c2.2.2 3.7 1.7 4.2 4.5"/></svg>Following</button>
       <button class="tab" id="tabJuke" type="button" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>Jukebox</button>
@@ -666,6 +777,7 @@ details.sgrp[open] > summary { color: var(--accent); }
       </div>
     </div>
     <div id="chHead" hidden></div>
+    <div id="todayBox" hidden></div>
     <div class="tools" id="tools">
       <input type="search" id="search" placeholder="Filter" aria-label="Filter by title or channel">
       <button class="chip" id="sortBtn" type="button" aria-pressed="false">For you</button>
@@ -676,6 +788,7 @@ details.sgrp[open] > summary { color: var(--accent); }
     <div id="digestBox" hidden></div>
     <div id="tasteBox" hidden></div>
     <div id="laterBox" hidden></div>
+    <div id="discBox" hidden></div>
     <div id="feed"></div>
     <div id="srchMoreBox" hidden><button class="btn" id="srchMore" type="button">Load more (100 units)</button></div>
   </section>
@@ -803,12 +916,13 @@ details.sgrp[open] > summary { color: var(--accent); }
     <div class="hint">The Jukebox looks for new artists like these, and it learns from what you play or skip.</div>
     </div></details>
     <details class="sgrp" data-g="look"><summary>Look and playback</summary><div class="sgrp-b">
-    <div class="field"><label id="fontLbl">Polaroid font</label><div class="hint">Changes the titles on the cards. Follows you to your other devices when sync is on.</div>
+    <div class="field" id="lookBox"></div>
+    <div class="field" hidden><label id="fontLbl">Polaroid font</label><div class="hint">Changes the titles on the cards. Follows you to your other devices when sync is on.</div>
       <div class="font-pick"><button class="font-btn" id="fontBtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="fontLbl fontBtn"></button><div class="font-list" id="fontList" role="listbox" aria-labelledby="fontLbl" hidden></div></div>
       <div class="font-prev" aria-hidden="true"><i></i><div class="title" id="fontPrevT">A sample video title on a Polaroid</div><small>Channel name · 2 hours ago</small></div></div>
     <label class="check"><input type="checkbox" id="favFirst" checked> Show favorite channels first within each day (tap the heart on a card to add one)</label>
     <label class="check"><input type="checkbox" id="openInApp"> Use the direct app link (may show an "Open in YouTube?" prompt)</label>
-    <label class="check"><input type="checkbox" id="sway" checked> Cards swing when you scroll</label>
+    <label class="check" hidden><input type="checkbox" id="sway" checked> Cards swing when you scroll</label>
     <label class="check"><input type="checkbox" id="lightMode"> Light mode: no swing, flat shadows, fewer cards drawn at once (turns on by itself after a crash)</label>
     <p>Press and hold a video to save it to Watch later.</p>
     </div></details>
@@ -3835,7 +3949,7 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
     $("chanPanel").hidden = !isChan;
     $("search").placeholder = "Filter";
     $("hideSeenBtn").hidden = false;
-    renderLater(false); renderDigest(); renderTasteCard();
+    renderLater(false); renderDigest(); renderTasteCard(); ns2Top();
     $("qf").hidden = !(tab === "subs");
     if (isChan) { renderChannels(box); return; }
     if (isSrch) { renderSearch(box); return; }
@@ -4139,7 +4253,7 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
       holdFired = false; cancel();
       if (e.target.closest && e.target.closest("button")) return;
       var t = e.touches[0]; sx = t.clientX; sy = t.clientY;
-      timer = setTimeout(function () { timer = null; holdFired = true; toggleLater(v); }, 550);
+      timer = setTimeout(function () { timer = null; holdFired = true; if (ns2On()) ns2Hold(a, v); else toggleLater(v); }, 500);
     }, { passive: true });
     a.addEventListener("touchmove", function (e) {
       var t = e.touches[0];
@@ -4147,7 +4261,7 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
     }, { passive: true });
     a.addEventListener("touchend", cancel);
     a.addEventListener("touchcancel", cancel);
-    a.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+    a.addEventListener("contextmenu", function (e) { e.preventDefault(); if (ns2On() && !(e.target.closest && e.target.closest("button"))) ns2Hold(a, v); });
   }
   function renderLater(keepPlace) {
     var box = $("laterBox"), h0 = !keepPlace || box.hidden ? 0 : box.offsetHeight;
@@ -4187,7 +4301,7 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
   }
 
   // ---------- card physics: one pendulum, pushed by scrolling ----------
-  var VERSION = 59;
+  var VERSION = 60;
   // a = current angle, w = angular speed, rest = where gravity wants the card (always 0). Stepped at a fixed 60 per second.
   var ph = { a: 0, w: 0, b: 0, bv: 0, hist: [], rest: 0, y: window.scrollY || 0, t: 0, raf: 0, last: 0, acc: 0 };
   var BOB_SPRING = 0.05, BOB_DAMP = 0.90, BOB_MAX = 2, LAG = 4;
@@ -5068,6 +5182,311 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
     fillSettings();
     show(cfg.key ? "settings" : "welcome");
   }
+  // ---------- V60 preview: Daily edition look, Today page, press and hold, colors ----------
+  var NS_T = [["Forest","#12382B","#1D4B3B","#F3F1E6","#B7CEC1","#F2CB57","#26230C"],["Cobalt","#FFFFFF","#EFF1F6","#14171F","#5A6170","#2340C7","#FFFFFF"],["Graphite","#1A1B1E","#292B30","#F4F3F0","#B0B3BA","#ECE8DF","#1A1B1E"],["Marigold","#FFC83D","#FFDA78","#2C2203","#5D4906","#2C2203","#FFE7A8"],["Ocean","#0C4A66","#175D7C","#F2FAFC","#BAD9E3","#FF9F78","#3B1606"],["Plum","#3A1B48","#4F2C60","#FBF1FA","#D6BDDD","#FF94B4","#3D0E24"],["Tomato","#FFFFFF","#F6F1F0","#241513","#6B5854","#CF3522","#FFFFFF"],["Sky","#B9DCFF","#D6EBFF","#0B2342","#32527A","#0B2342","#E4F1FF"],["Midnight","#101A3A","#1C2950","#EFF3FF","#B1BEE3","#92B6FF","#0E1938"],["Rust","#8E321B","#9E4029","#FFF4EC","#FBD9C9","#FFE0B8","#451809"],["Berry","#D9F2E6","#C3E7D6","#10352A","#3C6154","#A01A59","#FFECF4"],["Stone","#E3E1DB","#F3F2EE","#25241F","#5C5950","#25241F","#F3F2EE"]];
+  var NS_BG = ["#12382B","#0C4A66","#101A3A","#3A1B48","#5A1F33","#8E321B","#1A1B1E","#FFFFFF","#E3E1DB","#FFC83D","#B9DCFF","#D9F2E6"];
+  var NS_AC = ["#F2CB57","#FF9F78","#FF94B4","#C9A7FF","#92B6FF","#7FDCC0","#ECE8DF","#CF3522","#A01A59","#2340C7","#1F6B4A","#1A1B1E"];
+  var ns2Edit = null, ns2Busy = false, ns2ChanOpen = null;
+  function ns2Rgb(h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
+  function ns2Hex(a) { return "#" + a.map(function (x) { var s = Math.round(x).toString(16); return s.length < 2 ? "0" + s : s; }).join(""); }
+  function ns2Lum(h) { var c = ns2Rgb(h).map(function (x) { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }
+  function ns2Cr(a, b) { var x = ns2Lum(a), y = ns2Lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+  function ns2Mix(a, b, k) { var x = ns2Rgb(a), y = ns2Rgb(b); return ns2Hex(x.map(function (v, i) { return v + (y[i] - v) * k; })); }
+  function ns2Text(b) { var l = ns2Mix("#FFFFFF", b, 0.05), d = ns2Mix("#0C0D10", b, 0.12); return ns2Cr(l, b) > ns2Cr(d, b) ? l : d; }
+  function ns2Hexok(h) { return typeof h === "string" && /^#[0-9a-fA-F]{6}$/.test(h); }
+  function ns2Make(b, a) {
+    var ink = ns2Text(b), surf = ns2Mix(b, ink, 0.09), k = 0.32;
+    while (k > 0 && ns2Cr(ns2Mix(ink, b, k), surf) < 4.6) k -= 0.02;
+    return { name: "Your colors", bg: b, surf: surf, ink: ink, quiet: ns2Mix(ink, b, Math.max(k, 0)), acc: a, on: ns2Text(a) };
+  }
+  function ns2Named(n) { for (var i = 0; i < NS_T.length; i++) if (NS_T[i][0] === n) { var t = NS_T[i]; return { name: t[0], bg: t[1], surf: t[2], ink: t[3], quiet: t[4], acc: t[5], on: t[6] }; } return null; }
+  function ns2Look() {
+    var L = cfg.look && typeof cfg.look === "object" ? cfg.look : {};
+    return { two: L.two !== false, when: L.when === 1 ? 1 : 0, day: L.day && typeof L.day === "object" ? L.day : { th: "Forest" }, night: L.night && typeof L.night === "object" ? L.night : { th: "Graphite" } };
+  }
+  function ns2Of(c, fallback) { if (c && ns2Hexok(c.pg) && ns2Hexok(c.ac)) return ns2Make(c.pg, c.ac); return ns2Named(c && c.th) || ns2Named(fallback); }
+  function ns2IsNight(L) {
+    if (!L.two) return false;
+    if (L.when === 1) { var h = new Date().getHours(); return h >= 20 || h < 7; }
+    try { return window.matchMedia("(prefers-color-scheme: dark)").matches; } catch (e) { return false; }
+  }
+  function ns2Theme() {
+    var L = ns2Look(), slot = ns2Edit || (ns2IsNight(L) ? "night" : "day"), p = ns2Of(L[slot], slot === "night" ? "Graphite" : "Forest");
+    var st = document.documentElement.style, dark = ns2Lum(p.bg) < 0.4;
+    var v = { "--bg": p.bg, "--surface": p.surf, "--ink": p.ink, "--muted": p.quiet, "--line": ns2Mix(p.bg, p.ink, 0.18), "--accent": p.acc, "--accent-ink": p.on, "--paper": p.surf, "--pink": p.ink, "--pmuted": p.quiet, "--ns-nav": dark ? ns2Mix(p.bg, "#000000", 0.28) : p.surf };
+    Object.keys(v).forEach(function (k) { st.setProperty(k, v[k]); });
+    st.setProperty("color-scheme", dark ? "dark" : "light");
+    var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", p.bg);
+    return p;
+  }
+  function ns2LookSave(L) { cfg.look = { two: L.two, when: L.when, day: L.day, night: L.night }; save("sf_cfg", cfg); ns2Theme(); ns2LookDraw(); }
+  function ns2LookDraw() {
+    var box = $("lookBox"); if (!box) return;
+    box.textContent = "";
+    var L = ns2Look(), slot = L.two && ns2Edit === "night" ? "night" : "day", cur = L[slot], p = ns2Of(cur, slot === "night" ? "Graphite" : "Forest"), own = !!(cur && ns2Hexok(cur.pg) && ns2Hexok(cur.ac));
+    box.appendChild(el("label", null, "Colors"));
+    box.appendChild(el("div", "hint", "Pick a ready-made set or make your own. Follows you to your other devices when sync is on."));
+    var lab = el("label", "check"), cb = el("input"); cb.type = "checkbox"; cb.checked = L.two;
+    cb.addEventListener("change", function () { L.two = cb.checked; ns2Edit = null; ns2LookSave(L); });
+    lab.appendChild(cb); lab.appendChild(document.createTextNode(" Different colors at night")); box.appendChild(lab);
+    function chip(text, on, fn) { var b = el("button", "chip", text); b.type = "button"; b.setAttribute("aria-pressed", String(on)); b.addEventListener("click", fn); return b; }
+    function setSlot(c) { L[slot] = c; ns2Edit = L.two ? slot : null; ns2LookSave(L); }
+    if (L.two) {
+      var r1 = el("div", "lk-row");
+      r1.appendChild(chip("Day: " + ns2Of(L.day, "Forest").name, slot === "day", function () { ns2Edit = "day"; ns2Theme(); ns2LookDraw(); }));
+      r1.appendChild(chip("Night: " + ns2Of(L.night, "Graphite").name, slot === "night", function () { ns2Edit = "night"; ns2Theme(); ns2LookDraw(); }));
+      box.appendChild(r1);
+      box.appendChild(el("div", "hint", "Switch to night"));
+      var r2 = el("div", "lk-row");
+      r2.appendChild(chip("When this device goes dark", L.when === 0, function () { L.when = 0; ns2LookSave(L); }));
+      r2.appendChild(chip("Every night, 8 PM to 7 AM", L.when === 1, function () { L.when = 1; ns2LookSave(L); }));
+      box.appendChild(r2);
+    }
+    box.appendChild(el("div", "lk-h", L.two ? "Ready-made for " + slot : "Ready-made"));
+    var g = el("div", "lk-grid");
+    NS_T.forEach(function (t) {
+      var b = el("button", "lk-sw"), i = el("i", null, "Aa"), u = el("u"); b.type = "button";
+      i.style.background = t[1]; i.style.color = t[3]; u.style.background = t[5]; i.appendChild(u);
+      b.appendChild(i); b.appendChild(document.createTextNode(t[0]));
+      b.setAttribute("aria-pressed", String(!own && p.name === t[0]));
+      b.addEventListener("click", function () { setSlot({ th: t[0] }); });
+      g.appendChild(b);
+    });
+    box.appendChild(g);
+    box.appendChild(el("div", "lk-h", "Make your own"));
+    box.appendChild(el("div", "hint", "Pick two colors. The text color adjusts so it stays easy to read. Faded ones are too hard to see on that page color."));
+    function okPair(b, a) { return ns2Cr(b, a) >= 3; }
+    function dots(title, list, curHex, isAcc) {
+      box.appendChild(el("div", "hint", title));
+      var d = el("div", "lk-dots");
+      list.forEach(function (c, n) {
+        var b = el("button", "lk-dot"); b.type = "button"; b.style.background = c;
+        b.setAttribute("aria-label", title + " color " + (n + 1)); b.setAttribute("aria-pressed", String(c.toLowerCase() === String(curHex).toLowerCase()));
+        if (isAcc && !okPair(p.bg, c)) b.disabled = true;
+        b.addEventListener("click", function () {
+          if (isAcc) setSlot({ pg: p.bg, ac: c });
+          else { var a = okPair(c, p.acc) ? p.acc : NS_AC.filter(function (x) { return okPair(c, x); })[0]; setSlot({ pg: c, ac: a }); }
+        });
+        d.appendChild(b);
+      });
+      box.appendChild(d);
+    }
+    dots("Page", NS_BG, p.bg, false);
+    dots("Buttons and highlights", NS_AC, p.acc, true);
+  }
+
+  function ns2On() { return !TV; }
+  function ns2Close() { var w = $("nsHold"); if (w && w.parentNode) w.parentNode.removeChild(w); }
+  function ns2After(ms) { setTimeout(function () { try { ns2Top(); if (ns2ChanOpen) ns2Chan(ns2ChanOpen); } catch (e) { logErr("ns2", e && e.message || e); } }, ms); }
+  // Press and hold a video: Keep and Nah, plus the smaller choices that used to be buttons on the card.
+  function ns2Hold(a, v) {
+    if ($("nsHold")) return;
+    var w = el("div", "ns-hold"); w.id = "nsHold"; w.setAttribute("role", "dialog"); w.setAttribute("aria-label", "Keep or nah");
+    var veil = el("button", "ns-veil"); veil.type = "button"; veil.setAttribute("aria-label", "Close"); veil.addEventListener("click", ns2Close); w.appendChild(veil);
+    var hc = el("div", "ns-hc"), card = el("div", "ns-hcard"), im = a.querySelector(".thumb img");
+    if (im) { var pic = el("img"); pic.alt = ""; pic.referrerPolicy = "no-referrer"; pic.src = im.currentSrc || im.src; card.appendChild(pic); }
+    card.appendChild(el("b", null, v.title)); card.appendChild(el("small", null, v.channel)); hc.appendChild(card);
+    var acts = a.querySelectorAll(".acts .act-btn"), keepBtn = a.querySelector(".seen-toggle"), nahBtn = acts[1], favBtn = a.querySelector(".act-btn.fav"), moreBtn = a.querySelector('.act-btn[aria-label="More options"]');
+    function big(cls, t, s, fn) { var b = el("button", "ns-big " + cls, t); b.type = "button"; b.appendChild(el("small", null, s)); b.addEventListener("click", function () { ns2Close(); fn(); }); return b; }
+    var two = el("div", "ns-two"), isKept = seen[v.id] === 1;
+    two.appendChild(big("k", isKept ? "Unkeep" : "Keep", isKept ? "Take back the keeper" : "More like this", function () { if (keepBtn) keepBtn.click(); ns2After(isKept ? 100 : 2400); }));
+    two.appendChild(big("n", "Nah", "Take it off the page", function () { if (nahBtn) nahBtn.click(); ns2After(3000); }));
+    hc.appendChild(two);
+    var opts = el("div", "ns-opts");
+    function opt(t, fn) { var b = el("button", "ns-opt", t); b.type = "button"; b.addEventListener("click", function () { ns2Close(); fn(); }); opts.appendChild(b); }
+    opt(isSaved(v.id) ? "Remove from Watch later" : "Watch later", function () { toggleLater(v); });
+    if (favBtn) opt(favCh[v.sid || v.chId] ? "Remove " + v.channel + " from favorites" : "Make " + v.channel + " a favorite", function () { favBtn.click(); ns2After(100); });
+    if (moreBtn) opt("More choices", function () { moreBtn.click(); });
+    hc.appendChild(opts); w.appendChild(hc); document.body.appendChild(w);
+  }
+  function ns2Fresh() {
+    var mw = mutedWordList(), subIds = {}, now = Date.now(), favN = Object.keys(favCh).length;
+    subs.forEach(function (s) { subIds[s.id] = 1; });
+    var items = feed.items.filter(function (v) {
+      if (!passes(v, false, mw, subIds) || seen[v.id]) return false;
+      if (v.live && v.live !== "none") return false;
+      if (now - new Date(v.at).getTime() > 3 * 864e5) return false;
+      return !favN || !!favCh[v.sid || v.chId];
+    }).sort(function (a, b) { return String(b.at).localeCompare(String(a.at)); });
+    var by = {}, order = [];
+    items.forEach(function (v) { var k = v.sid || v.chId; if (!by[k]) { by[k] = []; order.push(k); } by[k].push(v); });
+    if (!favN) {
+      var best = {}; order.forEach(function (k) { best[k] = Math.max.apply(null, by[k].map(function (v) { return affinity(v); })); });
+      order.sort(function (a, b) { return best[b] - best[a]; }); order = order.slice(0, 6);
+    }
+    return { by: by, order: order, favN: favN };
+  }
+  function ns2Card(v, cls, n) {
+    var a = row(v); a.classList.add(cls);
+    if (n > 1) { var th = a.querySelector(".thumb"); if (th) th.appendChild(el("span", "ns-many", n + " videos")); }
+    return a;
+  }
+  function ns2Head(title, moreLabel, fn) {
+    var h = el("div", "ns-ph"); h.appendChild(el("h2", null, title));
+    if (fn) { var b = el("button", "ns-more", "More"); b.type = "button"; b.setAttribute("aria-label", moreLabel); b.addEventListener("click", fn); h.appendChild(b); }
+    return h;
+  }
+  var NS_PLAY = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.5l9 5.5-9 5.5z"/></svg>';
+  function ns2ChanUrl(id) { return "https://www.youtube.com/channel/" + encodeURIComponent(id); }
+  function ns2Today(tb) {
+    var F = ns2Fresh(), by = F.by, order = F.order;
+    tb.hidden = false;
+    tb.appendChild(el("p", "ns-date", new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })));
+    if (order.length) {
+      var faces = el("div", "ns-faces"); faces.setAttribute("aria-label", F.favN ? "Your favorites" : "Channels with new videos");
+      order.forEach(function (k) {
+        var name = by[k][0].channel, b = el("button", "ns-face"), i = el("i"); b.type = "button";
+        b.setAttribute("aria-label", name + ", " + by[k].length + " new, open");
+        i.appendChild(avatarEl(k, name, "ns-av")); i.appendChild(el("span", "ns-n", String(by[k].length))); b.appendChild(i);
+        b.appendChild(el("span", "ns-fn", name));
+        b.addEventListener("click", function () { ns2Chan(k); });
+        faces.appendChild(b);
+      });
+      tb.appendChild(faces);
+      tb.appendChild(ns2Card(by[order[0]][0], "ns-lead", by[order[0]].length));
+      if (order.length > 1) {
+        var grid = el("div", "ns-grid");
+        order.slice(1, 5).forEach(function (k) { grid.appendChild(ns2Card(by[k][0], "ns-sm", by[k].length)); });
+        tb.appendChild(grid);
+      }
+      tb.appendChild(el("p", "ns-hint", "Press and hold any video to keep it or say nah." + (F.favN ? "" : " You can also make its channel a favorite there.")));
+    } else {
+      tb.appendChild(el("p", "ns-end", F.favN ? "Nothing new from your favorites." : "Nothing new in the last three days."));
+    }
+    var ids = Object.keys(dpool && dpool.ch || {}).sort(function (a, b) { return (dpool.ch[b].s || 0) - (dpool.ch[a].s || 0); }).slice(0, 2);
+    if (ids.length) {
+      var pc = el("section", "ns-panel"); pc.appendChild(ns2Head("New channels", "More new channels, in Discover", function () { setTab("disc"); window.scrollTo(0, 0); }));
+      ids.forEach(function (id) {
+        var c = dpool.ch[id], r = el("div", "ns-r"), tx = el("div", "tx");
+        r.appendChild(avatarEl(id, c.t, "ns-av sm"));
+        tx.appendChild(el("b", null, c.t)); if (c.why) tx.appendChild(el("small", null, "Like " + c.why)); r.appendChild(tx);
+        var f = el("a", "ns-pill", "Follow"); f.href = ns2ChanUrl(id); f.target = "_blank"; f.rel = "noopener"; f.setAttribute("aria-label", "Follow " + c.t + " on YouTube"); r.appendChild(f);
+        pc.appendChild(r);
+      });
+      tb.appendChild(pc);
+    }
+    var jl = [];
+    try { jl = jukeList().filter(function (v) { return !seen[v.id]; }).slice(0, 3); } catch (e) { logErr("ns2 juke", e && e.message || e); }
+    if (jl.length) {
+      var pm = el("section", "ns-panel"); pm.appendChild(ns2Head("New music", "More new music, in Jukebox", function () { setTab("juke"); window.scrollTo(0, 0); }));
+      jl.forEach(function (v) {
+        var r = el("div", "ns-r"), tx = el("div", "tx"), b = el("button", "ns-play"); b.type = "button"; b.innerHTML = NS_PLAY; b.setAttribute("aria-label", "Play " + v.title);
+        tx.appendChild(el("b", null, v.title)); tx.appendChild(el("small", null, artistOf(v.channel))); r.appendChild(tx);
+        b.addEventListener("click", function () { ns2Play(v); }); r.appendChild(b);
+        pm.appendChild(r);
+      });
+      tb.appendChild(pm);
+    }
+    if (order.length) tb.appendChild(el("p", "ns-end", "That’s everything for today."));
+    tb.appendChild(el("h2", "day", "All your subscriptions"));
+    if (order.some(function (k) { return !(chInfo[k] && chInfo[k].t); }) && cfg.key && !ns2Today.asked) {
+      ns2Today.asked = true;
+      loadInfo().then(function (got) { if (got && tab === "subs") ns2Top(); }).catch(function () {});
+    }
+  }
+  function ns2Play(v) {
+    setTab("juke"); window.scrollTo(0, 0);
+    setTimeout(function () { for (var i = 0; i < jkList.length; i++) if (jkList[i].id === v.id) { jkPlayAt(i); return; } }, 500);
+  }
+  // One favorite's new videos in a single list.
+  function ns2Chan(k) {
+    var old = $("nsOver"); if (old && old.parentNode) old.parentNode.removeChild(old);
+    var F = ns2Fresh(), l = F.by[k]; ns2ChanOpen = null;
+    if (!l || !l.length) return;
+    ns2ChanOpen = k;
+    var o = el("div", "ns-over"), inn = el("div"); o.id = "nsOver";
+    function shut() { ns2ChanOpen = null; if (o.parentNode) o.parentNode.removeChild(o); ns2Top(); }
+    var back = el("button", "ns-back", "‹ Today"); back.type = "button"; back.setAttribute("aria-label", "Back to Today"); back.addEventListener("click", shut); inn.appendChild(back);
+    var oh = el("div", "ns-oh"), tx = el("div"); oh.appendChild(avatarEl(k, l[0].channel, "ns-av"));
+    tx.appendChild(el("h2", null, l[0].channel)); tx.appendChild(el("small", null, l.length + (l.length === 1 ? " new video" : " new videos"))); oh.appendChild(tx); inn.appendChild(oh);
+    var list = el("div", "list"); l.forEach(function (v) { list.appendChild(row(v)); }); inn.appendChild(list);
+    var pg = el("button", "ns-pill ns-ghost", "Open the channel page"); pg.type = "button"; pg.style.marginTop = "28px"; pg.style.background = "var(--surface)";
+    pg.addEventListener("click", function () { ns2ChanOpen = null; if (o.parentNode) o.parentNode.removeChild(o); tab = "follow"; save("sf_tab", tab); openChannel(k); });
+    inn.appendChild(pg); o.appendChild(inn); document.body.appendChild(o);
+  }
+  // Discover: each suggested channel with its most popular video.
+  function ns2PopOne(id) {
+    function vids(j) { return (j.items || []).map(function (it) { return it.contentDetails && it.contentDetails.videoId; }).filter(Boolean); }
+    function hard(e) { return e && (e.quota || e.status === 403 || e.status === 401); }
+    function scan() {
+      var all = [];
+      function page(tok, n) {
+        var q = { part: "contentDetails", maxResults: 50, playlistId: "UULF" + id.slice(2) }; if (tok) q.pageToken = tok;
+        return api("playlistItems", q).then(function (j) { all = all.concat(vids(j)); if (j.nextPageToken && n < 3) return page(j.nextPageToken, n + 1); return all; });
+      }
+      return page("", 0);
+    }
+    return api("playlistItems", { part: "contentDetails", maxResults: 5, playlistId: "UULP" + id.slice(2) })
+      .then(function (j) { var a = vids(j); if (!a.length) return scan(); return a; }, function (e) { if (hard(e)) throw e; return scan(); })
+      .then(function (list) {
+        var chunks = [], best = null; for (var i = 0; i < list.length; i += 50) chunks.push(list.slice(i, i + 50));
+        return chunks.reduce(function (p, ch) {
+          return p.then(function () {
+            return api("videos", { part: "snippet,contentDetails,statistics", id: ch.join(","), maxResults: 50 }).then(function (j) {
+              (j.items || []).forEach(function (it) {
+                var views = it.statistics && it.statistics.viewCount != null ? +it.statistics.viewCount : 0, s = it.snippet || {}, t = s.thumbnails || {};
+                if (!best || views > best.views) best = { id: it.id, title: s.title || "", at: s.publishedAt, dur: parseDur(it.contentDetails && it.contentDetails.duration), views: views, thumb: (t.medium || t.high || t["default"] || {}).url || ("https://i.ytimg.com/vi/" + it.id + "/mqdefault.jpg") };
+              });
+            });
+          });
+        }, Promise.resolve()).then(function () { return best; });
+      });
+  }
+  function ns2PopFill(ids) {
+    if (ns2Busy || !cfg.key || !ids.length) return;
+    ns2Busy = true;
+    var pop = load("sf_pop", {}), i = 0, got = 0;
+    function next() {
+      if (i >= ids.length || i >= 6) { ns2Busy = false; if (got && tab === "disc") ns2Top(); return; }
+      var id = ids[i++];
+      ns2PopOne(id).then(function (v) { pop[id] = { v: v, at: Date.now() }; save("sf_pop", pop); got++; next(); },
+        function (e) { logErr("ns2 pop", e && e.message || e); if (e && (e.quota || e.status === 403 || e.status === 401)) { ns2Busy = false; return; } pop[id] = { v: null, at: Date.now() }; save("sf_pop", pop); next(); });
+    }
+    next();
+  }
+  function ns2Disc(db) {
+    var ids = Object.keys(dpool && dpool.ch || {}).sort(function (a, b) { return (dpool.ch[b].s || 0) - (dpool.ch[a].s || 0); }).slice(0, 12);
+    if (!ids.length) return;
+    db.hidden = false;
+    var pop = load("sf_pop", {}), need = [], groups = {}, order = [];
+    ids.forEach(function (id) { var w = dpool.ch[id].why || ""; if (!groups[w]) { groups[w] = []; order.push(w); } groups[w].push(id); });
+    order.forEach(function (w) {
+      if (w) db.appendChild(el("div", "ns-because", "Because you watch " + w));
+      groups[w].forEach(function (id) {
+        var c = dpool.ch[id], sec = el("section", "ns-panel ns-chan"), pv = pop[id];
+        if (pv && pv.v && pv.v.id && !hidden[pv.v.id]) {
+          var v = pv.v; v.channel = c.t; v.chId = id; v.pool = 1; v.why = c.why || ""; v.live = "none"; v.det = 1;
+          sec.appendChild(row(v));
+        } else if (pv && (Date.now() - pv.at < 7 * 864e5)) {
+          sec.appendChild(el("div", "ns-slot", pv.v ? "You said nah to their most popular video." : "Their most popular video could not be found."));
+        } else { need.push(id); sec.appendChild(el("div", "ns-slot", cfg.key ? "Finding their most popular video" : "Add an API key to see their most popular video.")); }
+        sec.appendChild(el("h3", null, c.t));
+        sec.appendChild(el("p", null, fmtSubs(c.sc) + (c.dur ? ", videos about " + c.dur + " min" : "")));
+        var bt = el("div", "ns-btns"), f = el("a", "ns-pill", "Follow on YouTube"), n = el("button", "ns-pill ns-ghost", "Nah"); f.href = ns2ChanUrl(id); f.target = "_blank"; f.rel = "noopener"; n.type = "button";
+        n.addEventListener("click", function () {
+          poolDrop(id); render();
+          toast(c.t + " won't appear in Discover again.", "Undo", function () { delete dpool.block[id]; dpool.ch[id] = c; save("sf_pool", dpool); render(); });
+        });
+        bt.appendChild(f); bt.appendChild(n); sec.appendChild(bt); db.appendChild(sec);
+      });
+    });
+    db.appendChild(el("h2", "day", "Recent videos from these channels"));
+    ns2PopFill(need);
+  }
+  function ns2Top() {
+    var tb = $("todayBox"), db = $("discBox"); if (!tb || !db) return;
+    tb.textContent = ""; db.textContent = ""; tb.hidden = true; db.hidden = true;
+    if (ns2Edit) { ns2Edit = null; ns2Theme(); }
+    if (TV || LAND.matches) return;
+    try {
+      if (tab === "subs" && !$("search").value.trim() && !favOnly && !qfLen) ns2Today(tb);
+      if (tab === "disc" && !discFind && !cfg.discOld) ns2Disc(db);
+    } catch (e) { logErr("ns2", e && e.message || e); tb.hidden = true; db.hidden = true; }
+  }
+  ns2Theme(); ns2LookDraw();
+  try { window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", ns2Theme); } catch (e) {}
+  setInterval(function () { if (!ns2Edit) ns2Theme(); }, 60000);
+  if ($("feedView") && !$("feedView").hidden) ns2Top();
 })();
 </script>
 </body>

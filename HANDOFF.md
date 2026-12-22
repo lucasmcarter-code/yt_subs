@@ -6,14 +6,15 @@ Read this first in every new chat about North Star. Update it at the end of ever
 
 - **Live app:** https://lucasmcarter-code.github.io/yt_subs/ (GitHub Pages, served from `main`).
 - **Source:** one file, `index.html` (about 490 KB). Edit it in place; never rebuild it from an older copy.
-- **Current version:** V59 (10 Dec 2026): band lists accept a pasted comma-separated list.
+- **Current version:** V60 (22 Dec 2026): the new design (Forest colors, Today page, press and hold, Colors setting, Discover sample videos). The owner asked for it to go live the same day, before testing on a real iPhone.
+- **To go back:** V59 is commit `adf28dd` (`git show adf28dd:index.html`).
 - **Recent versions:** V58 Discover from a vetted channel pool, taste model learns phrases and channel traits. V57 Discover keeps English, drops test prep and lectures, established channels only. V56 favorite channels, Discover pull to refresh. V55 subscription list refreshes itself.
 - **Not the live app:** the artifact "North Star Studio" (`82e14655-8653-4746-bf26-9213dbd4d84f`) is an older copy from 17 Nov.
 - **Feature list:** `README.md` (keep "Current version" there in step with the app).
 
 ## Preview of the new design (22 Dec 2026)
 
-- **Preview link:** https://lucasmcarter-code.github.io/yt_subs/preview.html (V60 preview). The live app, `index.html`, is unchanged at V59.
+- **Now live:** on 22 Dec 2026 the preview became `index.html` (V60). `preview.html` is a leftover copy of the same build. From here, edit `index.html` in place as usual; `tools/preview/build.py` was the one-time generator and no longer applies (its text swaps expect V59).
 - **How it is made:** `preview.html` is generated. Run `python3 build.py` inside `tools/preview/`. It copies `index.html`, adds `ns2.css` and `ns2.js`, makes a few small text swaps and recomputes the script hash in the Content-Security-Policy line. Edit those three files, never `preview.html` by hand.
 - **Shares data with the live app:** same browser storage and sync, so Keep, Nah and favorites made in the preview are real. New keys: `cfg.look` (colors, synced with settings) and `sf_pop` (each Discover channel's most popular video, kept 7 days).
 - **In the preview:** Forest colors and the Figtree font; Today page on the Subs tab (favorite circles, big video, four more, New channels, New music, then the full list); press and hold (or right-click) for Keep, Nah, Watch later and favorite; Settings, Look: 12 color sets, make your own, day and night; Discover shows each suggested channel with its most popular video.
@@ -43,3 +44,4 @@ Size, estimate and actual minutes for each build. Every five rows, copy them int
 | Version | What | Size | Est | Actual | Model |
 |---|---|---|---|---|---|
 | V60 preview | New design in preview.html: look, Today, press and hold, Colors, Discover sample videos | Large | 50 | 9 | Fable 5.2 |
+| V60 | Made the preview the live app | Tiny | 2 | 2 | Fable 5.2 |
