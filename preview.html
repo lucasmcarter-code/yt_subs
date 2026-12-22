@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Dll/NX8vVGlxPVUgVNi21CmJA9cIgcDeb1tb24V9vzU=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.ytimg.com https://*.ggpht.com https://*.googleusercontent.com; connect-src 'self' https://www.googleapis.com/youtube/v3/ https://www.googleapis.com/drive/v3/ https://www.googleapis.com/upload/drive/v3/ https://musicbrainz.org/ws/2/ https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/ https://www.youtube.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KP+3WrvW4kr0Mewfy05bMjq20QUcGLBYpf+oPPJnwIQ=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.ytimg.com https://*.ggpht.com https://*.googleusercontent.com; connect-src 'self' https://www.googleapis.com/youtube/v3/ https://www.googleapis.com/drive/v3/ https://www.googleapis.com/upload/drive/v3/ https://musicbrainz.org/ws/2/ https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/ https://www.youtube.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>North Star preview</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -621,7 +621,7 @@ details.sgrp[open] > summary { color: var(--accent); }
 .brand svg path:first-child { fill: var(--accent); }
 .brand svg path:last-child { fill: var(--bg); }
 .tabs { background: var(--ns-nav); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28); }
-.tab { font-size: 12px; height: 58px; color: var(--muted); }
+.tab { color: var(--muted); }
 .tab[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
 .day { font-family: var(--font-body); font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin: 30px 0 14px; }
 .day small { font-family: inherit; font-size: 15px; font-weight: 400; margin-left: 8px; }
@@ -663,8 +663,8 @@ details.sgrp[open] > summary { color: var(--accent); }
 .ns-grid .title { font-size: 16px; -webkit-line-clamp: 3; }
 .ns-grid .sub { font-size: 14px; }
 .ns-grid .badge { right: 7px; bottom: 7px; font-size: 12px; }
-.ns-grid .acts { display: none; }
-.ns-grid .vid { grid-template-columns: 1fr; }
+body:not(.tv) .ns-grid .acts { display: none; }
+body:not(.tv) .ns-grid .vid { grid-template-columns: 1fr; }
 .ns-many { position: absolute; left: 10px; top: 10px; background: rgba(8, 14, 13, 0.82); color: #fff; font-weight: 600; font-size: 13px; padding: 3px 9px; border-radius: 999px; }
 .ns-hint { color: var(--muted); font-size: 15px; margin: 22px 0 0; }
 @media (hover: hover) { .ns-hint { display: none; } }
@@ -723,6 +723,86 @@ details.sgrp[open] > summary { color: var(--accent); }
 .lk-dot:disabled { opacity: 0.22; }
 .lk-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
 .lk-h { font-weight: 700; margin: 16px 0 0; }
+
+/* ===== V61: pinned menu, Following rows, flat Jukebox, Shorts buttons, Mac and TV ===== */
+@media (max-width: 899px) and (orientation: portrait) {
+  body:not(.tv) .tabs { left: 0; right: 0; bottom: 0; max-width: none; margin: 0; border-radius: 0; gap: 2px; padding: 6px 8px calc(env(safe-area-inset-bottom) + 6px); box-shadow: none; border-top: 1px solid var(--line); transform: none !important; translate: none !important; opacity: 1 !important; }
+  body:not(.tv) .tab { font-size: 12px; height: 54px; border-radius: 16px; }
+  body:not(.tv) .toast, body:not(.tv) .top-btn { bottom: calc(env(safe-area-inset-bottom) + 84px); }
+}
+.f-grid { display: flex; flex-direction: column; gap: 0; padding: 4px 8px 4px 16px; margin: 14px -6px 20px; background: var(--surface); border-radius: 28px; }
+.f-card { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto 44px; grid-template-rows: auto auto; align-items: center; column-gap: 12px; min-height: 68px; padding: 6px 0; background: none; color: var(--ink); border-radius: 0; }
+.f-photo { grid-column: 1; grid-row: 1 / 3; width: 48px; height: 48px; border-radius: 50%; background: none !important; }
+.f-photo .f-bg, .f-st, .st-pill, .f-tag { display: none; }
+.f-av { width: 48px; height: 48px; border: 0; font: 700 18px var(--font-body); background: var(--bg); color: var(--ink); transform: none; }
+.f-name { grid-column: 2; grid-row: 1; margin: 0; align-self: end; font: 600 17px/1.25 var(--font-body); }
+.f-meta { grid-column: 2; grid-row: 2; margin: 0; align-self: start; font-size: 15px; color: var(--muted); }
+.f-new, .f-quiet { position: static; grid-column: 3; grid-row: 1 / 3; height: auto; min-width: 0; padding: 0; background: none; color: var(--accent); font-size: 15px; font-weight: 600; }
+.f-quiet { color: var(--muted); }
+.f-heart { grid-column: 4; grid-row: 1 / 3; width: 44px; height: 44px; display: grid; place-items: center; color: var(--muted); }
+.f-heart svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.f-heart[aria-pressed="true"] { color: var(--accent); }
+.f-heart[aria-pressed="true"] svg { fill: currentColor; }
+.sh-top h2 { font: 700 28px/1.1 var(--font-body); letter-spacing: -0.02em; margin: 0; }
+.sh-card { border-radius: 18px; }
+.sh-card span { font-size: 14px; }
+.sh-card small { font-size: 13px; }
+.sh-side button { width: 58px; height: 58px; display: grid; place-items: center; padding: 0; color: #fff; }
+.sh-side svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+#shUp { background: var(--accent); color: var(--accent-ink); }
+#shDn { background: var(--ink); color: var(--bg); }
+.sh-cap b { font-size: 17px; }
+.sh-cap span { font-size: 16px; }
+@media (orientation: portrait), (min-height: 521px) {
+  .jk { margin: 8px 0; max-width: none; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--ink); }
+  .jk-sign { position: static; text-align: left; font: 700 28px/1.1 var(--font-body); letter-spacing: -0.02em; color: var(--ink); text-shadow: none; margin: 6px 0 12px; }
+  .jk-win { border: 0; border-radius: 24px; background: var(--ns-nav); padding: 16px; text-align: left; box-shadow: none; display: grid; grid-template-columns: 96px minmax(0, 1fr); column-gap: 14px; align-items: center; }
+  .jk-empty .jk-win { display: block; }
+  .jk-cv { width: 96px; margin: 0; grid-row: 1 / 3; }
+  .jk-cv::before { display: none; }
+  .jk-cover { border: 0; border-radius: 14px; transform: none; box-shadow: none; background: var(--surface); }
+  .jk-title { font: 700 23px/1.14 var(--font-body); letter-spacing: -0.02em; color: var(--ink); margin: 0 0 4px; align-self: end; }
+  .jk-meta { font-size: 15px; color: var(--muted); align-self: start; white-space: normal; }
+  .jk-ctl { justify-content: flex-start; margin: 14px 0; }
+  .jk-ctl button, .jk-play, .jk-pager button { height: 48px; min-width: 48px; border: 0; border-radius: 24px; background: var(--surface); color: var(--ink); font: 700 15px/1 var(--font-body); box-shadow: none; padding: 0 18px; }
+  .jk-ctl button:active, .jk-play:active { transform: none; }
+  .jk-play { background: var(--accent); color: var(--accent-ink); flex: 1; height: 56px; font-size: 18px; }
+  .jk-ctl .jk-nah, .jk-ctl .jk-keep { color: var(--ink); }
+  .jk-ctl .jk-kv.on, .jk-ctl .jk-tg.on { background: var(--ink); color: var(--bg); }
+  .jk-mode { gap: 0; background: var(--ns-nav); border-radius: 26px; padding: 4px; margin-bottom: 6px; }
+  .jk-mode button { flex: 1; height: 44px; border: 0; border-radius: 22px; background: none; color: var(--ink); font: 700 16px/1 var(--font-body); box-shadow: none; }
+  .jk-mode button.on { background: var(--accent); color: var(--accent-ink); }
+  .jk-strip { background: none; border: 0; border-radius: 0; padding: 0; }
+  .jk-row { color: var(--ink); padding: 8px; border-radius: 16px; }
+  .jk-row.on { background: var(--surface); outline: 0; }
+  .jk-row img { border: 0; border-radius: 10px; }
+  .jk-row b { font: 600 17px/1.25 var(--font-body); }
+  .jk-row small { font-size: 15px; color: var(--muted); }
+  .jk-row.playing b::before { color: var(--accent); }
+  .jk-pager { font-size: 15px; color: var(--ink); }
+  .jk-cost { color: var(--muted); font-size: 14px; text-align: left; opacity: 1; }
+}
+@media (min-width: 900px) and (min-height: 521px) {
+  #todayBox { max-width: 1180px; }
+  .ns-lead { max-width: 620px; }
+  .ns-grid { grid-template-columns: repeat(4, 1fr); }
+  .ns-panel { max-width: 620px; margin-left: 0; margin-right: 0; }
+  .ns-end { text-align: left; }
+  .f-grid { max-width: 720px; margin-left: 0; }
+  .jk-sign { display: none; }
+  .jk::before, .jk::after { display: none; }
+  .jk-row { background: var(--surface); padding: 10px; }
+  .jk-row.on { box-shadow: 0 0 0 3px var(--accent); }
+  .jk-win { grid-template-columns: 160px minmax(0, 1fr); }
+  .jk-cv { width: 160px; }
+  .vid:hover { box-shadow: none; }
+}
+body.tv .ns-faces, body.tv .ns-hint, body.tv .ns-panel a.ns-pill { display: none; }
+body.tv #todayBox { max-width: none; }
+body.tv .ns-lead { max-width: 720px; }
+body.tv .ns-grid { grid-template-columns: repeat(4, 1fr); }
+body.tv .ns-panel { max-width: 720px; margin-left: 0; }
+body.tv .f-grid { max-width: 900px; margin-left: 0; }
 </style>
 </head>
 <body>
@@ -992,8 +1072,8 @@ details.sgrp[open] > summary { color: var(--accent); }
   <button class="sh-x" id="shX" type="button" aria-label="Close Shorts">&#10005;</button>
   <div class="sh-n" id="shN"></div>
   <div class="sh-side">
-    <button type="button" id="shUp" aria-label="Keeper, more like this">&#128077;</button>
-    <button type="button" id="shDn" aria-label="Nah, less like this">&#128078;</button>
+    <button type="button" id="shUp" aria-label="Keep, more like this"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5h10a1 1 0 0 1 1 1V20l-6-4-6 4V5.500a1 1 0 0 1 1-1z"/></svg></button>
+    <button type="button" id="shDn" aria-label="Nah, less like this"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
     <button type="button" id="shMore" aria-label="More options">&#8943;</button>
   </div>
   <div class="sh-bar" id="shBar" aria-label="Scrub through the Short" role="slider"><div class="sh-bt"><i id="shFill"></i></div><b class="sh-chip" id="shChip"></b><span class="sh-time" id="shTime"></span></div>
@@ -1793,6 +1873,11 @@ var TOPICS = [["Woodworking","wood",["hammer","saw-blade","tree","ruler-square",
       if (liveObs) liveObs.observe(card); else card.classList.add("live");
       card.appendChild(el("div", "f-name", s.title));
       card.appendChild(el("div", "f-meta", fMetric(s) || " "));
+      var hb = el("span", "f-heart"); hb.innerHTML = HEART; hb.setAttribute("role", "button"); hb.setAttribute("tabindex", "0");
+      function hset() { hb.setAttribute("aria-pressed", String(!!favCh[s.id])); hb.setAttribute("aria-label", (favCh[s.id] ? "Favorite, " : "Make a favorite, ") + s.title); }
+      hset();
+      hb.addEventListener("click", function (ev) { ev.stopPropagation(); if (favCh[s.id]) delete favCh[s.id]; else { favCh[s.id] = 1; bump(model.ch, s.id, 1.5); save("sf_model", model); } save("sf_favCh", favCh); hset(); });
+      card.appendChild(hb);
       card.addEventListener("click", function () { openChannel(s.id); });
       return card;
     }
@@ -3065,8 +3150,8 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
     var prev = el("button", null, "‹"); prev.type = "button"; prev.setAttribute("aria-label", "Previous");
     var next = el("button", null, "›"); next.type = "button"; next.setAttribute("aria-label", "Next");
     var play = el("a", "jk-play", "▶ Play"); play.rel = "noopener";
-    var keepB = el("button", "jk-keep", "✓"); keepB.type = "button"; keepB.setAttribute("aria-label", "Keeper");
-    var nah = el("button", "jk-nah", "✗"); nah.type = "button"; nah.setAttribute("aria-label", "Not interested");
+    var keepB = el("button", "jk-keep", "Keep"); keepB.type = "button"; keepB.setAttribute("aria-label", "Keeper");
+    var nah = el("button", "jk-nah", "Nah"); nah.type = "button"; nah.setAttribute("aria-label", "Not interested");
     var tAuto = el("button", "jk-tg jk-desk" + (jkAuto ? " on" : ""), "Autoplay"), tRand = el("button", "jk-tg" + (jkRand ? " on" : ""), "Random"), reshuf = el("button", "jk-reshuf", "Reshuffle");
     tAuto.type = "button"; tRand.type = "button"; reshuf.type = "button"; tAuto.setAttribute("aria-pressed", String(!!jkAuto)); tRand.setAttribute("aria-pressed", String(!!jkRand));
     tAuto.addEventListener("click", function () { jkAuto = !jkAuto; save("sf_jkAuto", jkAuto); tAuto.classList.toggle("on", jkAuto); tAuto.setAttribute("aria-pressed", String(jkAuto)); toast(jkAuto ? "Autoplay is on. The next song starts when one ends." : "Autoplay is off.", null, null); });
@@ -3261,7 +3346,7 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
     var top = el("div", "sh-top"); top.appendChild(el("h2", null, "Shorts"));
     var rb = el("button", "btn small", shs.items.length ? "Refresh" : "Load Shorts"); rb.type = "button"; rb.addEventListener("click", shFetch); top.appendChild(rb); box.appendChild(top);
     if (!shList.length) { box.appendChild(el("div", "hint", shs.items.length ? "Nothing left to watch. Tap Refresh for new Shorts." : "No Shorts yet. Loading checks each channel you follow once (about " + shCost() + " quota units).")); return; }
-    box.appendChild(el("div", "hint", shCost() + " units per refresh. Tap a Short to watch full screen: swipe up for the next, 👍 keeps, 👎 hides."));
+    box.appendChild(el("div", "hint", shCost() + " units per refresh. Tap a Short to watch full screen: swipe up for the next. Keep and Nah are at the side."));
     var g = el("div", "sh-grid");
     shList.forEach(function (v, i) {
       var b = el("button", "sh-card" + (seen[v.id] ? " seen" : "")); b.type = "button";
@@ -4301,7 +4386,7 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
   }
 
   // ---------- card physics: one pendulum, pushed by scrolling ----------
-  var VERSION = 60;
+  var VERSION = 61;
   // a = current angle, w = angular speed, rest = where gravity wants the card (always 0). Stepped at a fixed 60 per second.
   var ph = { a: 0, w: 0, b: 0, bv: 0, hist: [], rest: 0, y: window.scrollY || 0, t: 0, raf: 0, last: 0, acc: 0 };
   var BOB_SPRING = 0.05, BOB_DAMP = 0.90, BOB_MAX = 2, LAG = 4;
@@ -5477,7 +5562,7 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
     var tb = $("todayBox"), db = $("discBox"); if (!tb || !db) return;
     tb.textContent = ""; db.textContent = ""; tb.hidden = true; db.hidden = true;
     if (ns2Edit) { ns2Edit = null; ns2Theme(); }
-    if (TV || LAND.matches) return;
+    if (LAND.matches) return;
     try {
       if (tab === "subs" && !$("search").value.trim() && !favOnly && !qfLen) ns2Today(tb);
       if (tab === "disc" && !discFind && !cfg.discOld) ns2Disc(db);

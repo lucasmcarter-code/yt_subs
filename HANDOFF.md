@@ -6,7 +6,8 @@ Read this first in every new chat about North Star. Update it at the end of ever
 
 - **Live app:** https://lucasmcarter-code.github.io/yt_subs/ (GitHub Pages, served from `main`).
 - **Source:** one file, `index.html` (about 490 KB). Edit it in place; never rebuild it from an older copy.
-- **Current version:** V60 (22 Dec 2026): the new design (Forest colors, Today page, press and hold, Colors setting, Discover sample videos). The owner asked for it to go live the same day, before testing on a real iPhone.
+- **Current version:** V61 (22 Dec 2026): bottom menu pinned to the bottom edge on phones; Following is a list of rows with a favorite heart; Jukebox is flat with Keep and Nah buttons; Shorts has Keep and Nah side buttons; Today also shows on the Mac and TV. (`tools/v61/` holds the one-time patch, for reference only.)
+- **V60 (22 Dec 2026): the new design (Forest colors, Today page, press and hold, Colors setting, Discover sample videos). The owner asked for it to go live the same day, before testing on a real iPhone.
 - **To go back:** V59 is commit `adf28dd` (`git show adf28dd:index.html`).
 - **Recent versions:** V58 Discover from a vetted channel pool, taste model learns phrases and channel traits. V57 Discover keeps English, drops test prep and lectures, established channels only. V56 favorite channels, Discover pull to refresh. V55 subscription list refreshes itself.
 - **Not the live app:** the artifact "North Star Studio" (`82e14655-8653-4746-bf26-9213dbd4d84f`) is an older copy from 17 Nov.
@@ -25,6 +26,8 @@ Read this first in every new chat about North Star. Update it at the end of ever
 
 - 22 Dec 2026: owner picked the Daily edition layout, Forest by day and Graphite at night, the Clean (Figtree) font, press and hold for Keep and Nah on phones, real buttons on the TV, circles that open all of a channel's new videos, and Keep saving only the video shown.
 - 22 Dec 2026: tested in a phone-size browser with sample data and no network: Today, press and hold, Keep, Nah, the channel list, Discover cards, the Colors setting and night colors worked with no script errors. Not tested: a real iPhone, real YouTube data, the most-popular-video lookup (it tries the `UULP` playlist first, then scans up to 200 uploads), sync of `cfg.look`, the Mac and TV.
+
+- 22 Dec 2026, V61: tested in a browser with sample data at phone, Mac and TV sizes with no script errors: pinned menu, Following rows and heart, empty Jukebox, Shorts page, Today on Mac and TV. Not tested: Jukebox with songs in it, the Shorts player, a phone held sideways (Jukebox keeps its old look there), a real iPhone, Mac or LG TV, the TV remote on the Today page. Not done: Following is not grouped under topic headings (the topic chips still filter).
 
 ## Working rules
 
@@ -45,3 +48,4 @@ Size, estimate and actual minutes for each build. Every five rows, copy them int
 |---|---|---|---|---|---|
 | V60 preview | New design in preview.html: look, Today, press and hold, Colors, Discover sample videos | Large | 50 | 9 | Fable 5.2 |
 | V60 | Made the preview the live app | Tiny | 2 | 2 | Fable 5.2 |
+| V61 | Pinned menu, Following rows, flat Jukebox, Shorts buttons, Today on Mac and TV | Medium | 25 | 9 | Fable 5.2 |
