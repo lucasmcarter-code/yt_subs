@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WKCtRxIXc2rQBJN9Vljtyd6lfObex8xv8hWvEOgu3XQ=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.ytimg.com https://*.ggpht.com https://*.googleusercontent.com; connect-src 'self' https://www.googleapis.com/youtube/v3/ https://www.googleapis.com/drive/v3/ https://www.googleapis.com/upload/drive/v3/ https://musicbrainz.org/ws/2/ https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/ https://www.youtube.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5z8XdbpQrLTV+4OetHV8RWkQdERf7U6m7gU5/YcHQAE=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.ytimg.com https://*.ggpht.com https://*.googleusercontent.com; connect-src 'self' https://www.googleapis.com/youtube/v3/ https://www.googleapis.com/drive/v3/ https://www.googleapis.com/upload/drive/v3/ https://musicbrainz.org/ws/2/ https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/ https://www.youtube.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>North Star</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -805,13 +805,13 @@ body.tv .ns-panel { max-width: 720px; margin-left: 0; }
 body.tv .f-grid { max-width: 900px; margin-left: 0; }
 
 /* ===== V62: big picture ===== */
-.ns-hero { position: relative; margin: 0 -18px; height: min(118vw, 470px); background: #000; overflow: hidden; cursor: pointer; }
-.ns-hero > img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.ns-scrim { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0, 0, 0, 0.5), transparent 24%), linear-gradient(to top, var(--bg) 6%, transparent 64%); }
-.ns-segs { position: absolute; left: 18px; right: 18px; top: 12px; display: flex; gap: 5px; }
+.ns-hero { position: relative; margin: 0 -18px; padding: 34px 18px 0; overflow: hidden; cursor: pointer; }
+.ns-hbg { position: absolute; left: -40px; top: -40px; width: calc(100% + 80px); height: 80%; object-fit: cover; display: block; filter: blur(36px) saturate(1.5); opacity: 0.62; -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent); pointer-events: none; }
+.ns-hpic { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 20px; background: var(--surface); }
+.ns-segs { position: absolute; left: 18px; right: 18px; top: 14px; display: flex; gap: 5px; }
 .ns-segs span { flex: 1; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.35); }
 .ns-segs .done { background: rgba(255, 255, 255, 0.8); }
-.ns-hinfo { position: absolute; left: 18px; right: 18px; bottom: 0; color: var(--ink); }
+.ns-hinfo { position: relative; margin-top: 16px; color: var(--ink); }
 .ns-hwho { display: flex; align-items: center; gap: 10px; }
 .ns-hwho b { font-weight: 700; }
 .ns-hwho span { color: var(--muted); }
@@ -840,9 +840,11 @@ button.ns-hmore { display: block; border: 0; background: none; padding: 0; min-h
 .ns-chan > h3 { font-size: 30px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.08; margin-top: 4px; }
 .ns-colrow { margin-top: 26px; }
 @media (orientation: portrait), (min-height: 521px) {
-  .jk-win { display: block; padding: 0 0 18px; overflow: hidden; }
-  .jk-cv { width: 100%; }
-  .jk-cover { aspect-ratio: 16 / 9; border-radius: 0; }
+  .jk-win { display: block; position: relative; padding: 18px 0; overflow: hidden; }
+  .jk-win::before { content: ""; position: absolute; left: -40px; right: -40px; top: -40px; height: 80%; background: var(--jkbg, none) center / cover no-repeat; filter: blur(36px) saturate(1.5); opacity: 0.62; -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent); pointer-events: none; }
+  .jk-win > * { position: relative; }
+  .jk-cv { width: auto; margin: 0 18px; }
+  .jk-cover { aspect-ratio: 16 / 9; border-radius: 18px; }
   .jk-title { font-size: 34px; font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; margin: 16px 18px 6px; }
   .jk-meta { margin: 0 18px; }
   .jk-empty .jk-win { padding: 18px 0; }
@@ -3150,7 +3152,7 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
   }
   function jkUpdate(scrollReel) {
     var u = jkUI, v = jkList[jkSel]; if (!u || !v) return;
-    u.cover.textContent = ""; var ci = jkImg(v.id); try { if (DESK.matches) ci.src = jkThumbBig(v.id); } catch (e) {} u.cover.appendChild(ci);
+    u.cover.textContent = ""; var ci = jkImg(v.id); try { if (DESK.matches) ci.src = jkThumbBig(v.id); } catch (e) {} u.cover.appendChild(ci); try { u.cover.parentNode.parentNode.style.setProperty("--jkbg", "url(\"" + jkThumb(v.id) + "\")"); } catch (e2) {}
     u.title.textContent = v.title; u.meta.textContent = jkMeta(v);
     u.play.href = videoHref(v.id);
     var want = Math.floor(jkSel / jkPer()), turned = want !== jkPage;
@@ -4430,7 +4432,7 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
   }
 
   // ---------- card physics: one pendulum, pushed by scrolling ----------
-  var VERSION = 62;
+  var VERSION = 63;
   // a = current angle, w = angular speed, rest = where gravity wants the card (always 0). Stepped at a fixed 60 per second.
   var ph = { a: 0, w: 0, b: 0, bv: 0, hist: [], rest: 0, y: window.scrollY || 0, t: 0, raf: 0, last: 0, acc: 0 };
   var BOB_SPRING = 0.05, BOB_DAMP = 0.90, BOB_MAX = 2, LAG = 4;
@@ -5459,7 +5461,8 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
     function small() { im.onerror = null; im.onload = null; im.src = v.thumb || jkThumbBig(v.id); }
     im.onerror = small; im.onload = function () { if (im.naturalWidth && im.naturalWidth < 400) small(); };
     im.src = "https://i.ytimg.com/vi/" + encodeURIComponent(v.id) + "/hq720.jpg";
-    h.appendChild(im); h.appendChild(el("div", "ns-scrim"));
+    im.className = "ns-hpic"; var bg = el("img", "ns-hbg"); bg.alt = ""; bg.referrerPolicy = "no-referrer"; bg.decoding = "async"; bg.onerror = function () { bg.style.display = "none"; }; bg.src = v.thumb || jkThumb(v.id);
+    h.appendChild(bg); h.appendChild(im);
     var segs = el("div", "ns-segs");
     order.forEach(function (id, i) { var sp = el("span"); if (i === cur) sp.style.background = col; else if (i < cur) sp.className = "done"; segs.appendChild(sp); });
     if (order.length > 1) h.appendChild(segs);
