@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5z8XdbpQrLTV+4OetHV8RWkQdERf7U6m7gU5/YcHQAE=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.ytimg.com https://*.ggpht.com https://*.googleusercontent.com; connect-src 'self' https://www.googleapis.com/youtube/v3/ https://www.googleapis.com/drive/v3/ https://www.googleapis.com/upload/drive/v3/ https://musicbrainz.org/ws/2/ https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/ https://www.youtube.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LawEUCjxoA4QALREPr2hQMG9ZjurqLhTz5PDLqhZc9s=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.ytimg.com https://*.ggpht.com https://*.googleusercontent.com; connect-src 'self' https://www.googleapis.com/youtube/v3/ https://www.googleapis.com/drive/v3/ https://www.googleapis.com/upload/drive/v3/ https://musicbrainz.org/ws/2/ https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/ https://www.youtube.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>North Star preview</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -849,6 +849,32 @@ button.ns-hmore { display: block; border: 0; background: none; padding: 0; min-h
   .jk-meta { margin: 0 18px; }
   .jk-empty .jk-win { padding: 18px 0; }
 }
+/* ===== V64: Today is one scroll of creators ===== */
+body.ns-sc #feed, body.ns-sc #sortBtn { display: none; }
+.ns-band { margin: -2px -18px 0; padding: 12px 18px 18px; background: var(--ns-nav); border-radius: 0 0 28px 28px; }
+.ns-bh { margin: 2px 0 0; font-size: 26px; line-height: 1.12; font-weight: 800; letter-spacing: -0.02em; }
+.ns-band .ns-faces { gap: 20px; padding: 18px 18px 2px 23px; }
+.ns-band .ns-face, .ns-band .ns-face i, .ns-band .ns-av { width: 54px; height: 54px; }
+.ns-band .ns-face { height: auto; }
+.ns-band .ns-av { font-size: 20px; }
+.ns-band .ns-n { border-color: var(--ns-nav); min-width: 23px; height: 23px; font-size: 13px; }
+.ns-dayh { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; margin: 26px 0 12px; }
+.ns-cg { margin: 0 0 30px; content-visibility: auto; contain-intrinsic-size: auto 430px; }
+.ns-cg .ns-hero { padding: 20px 18px 4px; }
+.ns-cg .ns-hero::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--chc, var(--accent)); }
+.ns-cg .ns-htitle { font-size: 24px; line-height: 1.14; margin-top: 10px; -webkit-line-clamp: 3; }
+.ns-cg .ns-hinfo { margin-top: 14px; }
+.ns-hpw { position: relative; }
+.ns-hdur { position: absolute; right: 10px; bottom: 10px; background: rgba(8, 14, 13, 0.82); color: #fff; font-weight: 600; font-size: 13px; padding: 3px 9px; border-radius: 999px; }
+.ns-was .ns-hpic { opacity: 0.55; }
+.ns-was .ns-htitle { color: var(--muted); }
+.ns-cl { margin-top: 6px; border-left: 4px solid var(--chc, var(--accent)); padding-left: 12px; }
+#nsScroll .ns-cl .vid { display: grid; grid-template-columns: 128px minmax(0, 1fr); column-gap: 12px; align-items: center; margin: 12px 0 0; padding: 0; border: 0; background: none; }
+#nsScroll .ns-cl .vid > * { grid-column: 2; }
+#nsScroll .ns-cl .vid > .thumb { grid-column: 1; grid-row: 1 / 5; align-self: start; border-radius: 12px; width: 128px; aspect-ratio: 16 / 9; overflow: hidden; }
+#nsScroll .ns-cl .vid .acts { display: none; }
+#nsScroll .ns-cl .vid .title { font-size: 16px; -webkit-line-clamp: 2; }
+.ns-band .ns-fn { margin: 7px -5px 0; }
 </style>
 </head>
 <body>
@@ -4432,7 +4458,7 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
   }
 
   // ---------- card physics: one pendulum, pushed by scrolling ----------
-  var VERSION = 63;
+  var VERSION = 64;
   // a = current angle, w = angular speed, rest = where gravity wants the card (always 0). Stepped at a fixed 60 per second.
   var ph = { a: 0, w: 0, b: 0, bv: 0, hist: [], rest: 0, y: window.scrollY || 0, t: 0, raf: 0, last: 0, acc: 0 };
   var BOB_SPRING = 0.05, BOB_DAMP = 0.90, BOB_MAX = 2, LAG = 4;
@@ -5499,11 +5525,129 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
   }
   var NS_PLAY = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.5l9 5.5-9 5.5z"/></svg>';
   function ns2ChanUrl(id) { return "https://www.youtube.com/channel/" + encodeURIComponent(id); }
+  // V64. Today on phones: a top band (date, circles), then one scroll of creators, newest day first.
+  var ns2N = 6, ns2Gs = [];
+  function ns2DayName(d) {
+    var n = new Date(), a = new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime(), b = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(), k = Math.round((a - b) / 864e5);
+    if (k <= 0) return "Today"; if (k === 1) return "Yesterday";
+    if (k < 7) return d.toLocaleDateString(undefined, { weekday: "long" });
+    return d.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+  }
+  function ns2Groups() {
+    var mw = mutedWordList(), subIds = {}, days = {}, dord = [], out = [];
+    subs.forEach(function (x) { subIds[x.id] = 1; });
+    feed.items.filter(function (v) {
+      if (!passes(v, false, mw, subIds)) return false;
+      if (v.live && v.live !== "none") return false;
+      if (isNaN(new Date(v.at).getTime())) return false;
+      if (hideSeen && seen[v.id] && !kept[v.id]) return false;
+      if (favOnly && !favCh[v.sid || v.chId]) return false;
+      if (qfLen === "short" && !(v.dur > 0 && v.dur < 600)) return false;
+      if (qfLen === "long" && !(v.dur > 1800)) return false;
+      return true;
+    }).sort(function (a, b) { return String(b.at).localeCompare(String(a.at)); }).forEach(function (v) {
+      var d = new Date(v.at), dk = "d" + (d.getFullYear() * 10000 + d.getMonth() * 100 + d.getDate()), k = v.sid || v.chId;
+      if (!days[dk]) { days[dk] = { name: ns2DayName(d), by: {}, order: [] }; dord.push(dk); }
+      var D = days[dk]; if (!D.by[k]) { D.by[k] = []; D.order.push(k); } D.by[k].push(v);
+    });
+    dord.forEach(function (dk) {
+      var D = days[dk], fav = D.order.filter(function (k) { return !!favCh[k]; }), rest = D.order.filter(function (k) { return !favCh[k]; });
+      fav.concat(rest).forEach(function (k, i) { out.push({ k: k, list: D.by[k], day: i === 0 ? D.name : "", today: D.name === "Today" }); });
+    });
+    return out;
+  }
+  function ns2Group(g) {
+    var v = g.list[0], k = g.k, col = ns2Col(k), sec = el("section", "ns-cg"), h = el("div", "ns-hero"), im = el("img", "ns-hpic"), bg = el("img", "ns-hbg"), pw = el("div", "ns-hpw"), held = false, t = null;
+    sec.setAttribute("data-k", k); sec.style.setProperty("--chc", col);
+    if (seen[v.id]) h.classList.add("ns-was");
+    im.alt = ""; im.referrerPolicy = "no-referrer"; im.decoding = "async"; im.loading = "lazy";
+    function small() { im.onerror = null; im.onload = null; im.src = v.thumb || jkThumbBig(v.id); }
+    im.onerror = small; im.onload = function () { if (im.naturalWidth && im.naturalWidth < 400) small(); };
+    im.src = "https://i.ytimg.com/vi/" + encodeURIComponent(v.id) + "/hq720.jpg";
+    bg.alt = ""; bg.referrerPolicy = "no-referrer"; bg.decoding = "async"; bg.loading = "lazy"; bg.onerror = function () { bg.style.display = "none"; }; bg.src = v.thumb || jkThumb(v.id);
+    pw.appendChild(im);
+    if (v.dur) pw.appendChild(el("span", "ns-hdur", fmtDur(v.dur)));
+    if (g.list.length > 1) pw.appendChild(el("span", "ns-many", g.list.length + (g.today ? " new today" : " videos")));
+    h.appendChild(bg); h.appendChild(pw);
+    var info = el("div", "ns-hinfo"), who = el("div", "ns-hwho"), av = avatarEl(k, v.channel, "ns-av xs");
+    av.style.boxShadow = "0 0 0 2px var(--bg), 0 0 0 4px " + col;
+    who.appendChild(av); who.appendChild(el("b", null, v.channel)); who.appendChild(el("span", null, ago(new Date(v.at).getTime())));
+    info.appendChild(who); info.appendChild(el("h2", "ns-htitle", v.title)); h.appendChild(info);
+    var card = row(v); card.style.display = "none"; card.setAttribute("aria-hidden", "true"); card.tabIndex = -1; h.appendChild(card);
+    h.tabIndex = 0; h.setAttribute("role", "link"); h.setAttribute("aria-label", "Play " + v.title + ", from " + v.channel);
+    function hold() { held = true; ns2Hold(card, v); }
+    h.addEventListener("contextmenu", function (e) { e.preventDefault(); hold(); });
+    h.addEventListener("touchstart", function () { held = false; t = setTimeout(function () { t = null; hold(); }, 500); }, { passive: true });
+    ["touchend", "touchmove", "touchcancel"].forEach(function (n) { h.addEventListener(n, function () { if (t) { clearTimeout(t); t = null; } }, { passive: true }); });
+    h.addEventListener("click", function (e) { if (e.target === card || card.contains(e.target)) return; if (held || $("nsHold")) { held = false; return; } card.click(); });
+    h.addEventListener("keydown", function (e) { if (e.target === h && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); card.click(); } });
+    sec.appendChild(h);
+    if (g.list.length > 1) {
+      var cl = el("div", "ns-cl");
+      g.list.slice(1).forEach(function (x) { cl.appendChild(row(x)); });
+      sec.appendChild(cl);
+    }
+    return sec;
+  }
+  function ns2More() {
+    var sc = $("nsScroll"); if (!sc) return;
+    var have = sc.querySelectorAll(".ns-cg").length, to = Math.min(ns2N, ns2Gs.length);
+    for (var i = have; i < to; i++) {
+      if (ns2Gs[i].day) sc.appendChild(el("h2", "ns-dayh", ns2Gs[i].day));
+      sc.appendChild(ns2Group(ns2Gs[i]));
+    }
+    if (to >= ns2Gs.length && !sc.querySelector(".ns-end")) sc.appendChild(el("p", "ns-end", ns2Gs.length ? "That’s everything. Press and hold any video to keep it or say nah." : "Nothing to show here."));
+  }
+  function ns2Jump(k) {
+    var gi = -1, i;
+    for (i = 0; i < ns2Gs.length; i++) if (ns2Gs[i].k === k) { gi = i; break; }
+    if (gi < 0) { ns2Chan(k); return; }
+    if (gi >= ns2N) { ns2N = gi + 3; ns2More(); }
+    var list = $("nsScroll").querySelectorAll(".ns-cg");
+    if (list[gi]) window.scrollTo(0, Math.max(0, list[gi].getBoundingClientRect().top + window.pageYOffset - 76));
+  }
+  function ns2Scroll(tb, F) {
+    var sc = $("nsScroll"), fd = $("feed");
+    if (!sc) { sc = el("div"); sc.id = "nsScroll"; fd.parentNode.insertBefore(sc, fd); }
+    document.body.classList.add("ns-sc"); sc.hidden = false;
+    ns2Gs = ns2Groups();
+    if ((window.pageYOffset || 0) < 50) ns2N = 6;
+    var nToday = 0; ns2Gs.forEach(function (g) { if (g.today) nToday++; });
+    var band = el("div", "ns-band");
+    band.appendChild(el("p", "ns-date", new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })));
+    band.appendChild(el("h2", "ns-bh", nToday ? nToday + (nToday === 1 ? " creator" : " creators") + " posted today" : "Nothing new yet today"));
+    if (F.order.length) {
+      var faces = el("div", "ns-faces"); faces.setAttribute("aria-label", F.favN ? "Favorites with new videos" : "Channels with new videos");
+      F.order.forEach(function (k) {
+        var name = F.by[k][0].channel, b = el("button", "ns-face"), i = el("i"), col = ns2Col(k), av = avatarEl(k, name, "ns-av"), nb = el("span", "ns-n", String(F.by[k].length)); b.type = "button";
+        b.setAttribute("aria-label", name + ", " + F.by[k].length + " new, jump to it");
+        av.style.boxShadow = "0 0 0 3px var(--ns-nav), 0 0 0 5px " + col; nb.style.background = col; nb.style.color = "#1A1408";
+        i.appendChild(av); i.appendChild(nb); b.appendChild(i); b.appendChild(el("span", "ns-fn", name));
+        b.addEventListener("click", function () { ns2Jump(k); });
+        faces.appendChild(b);
+      });
+      band.appendChild(faces);
+    }
+    tb.appendChild(band);
+    ns2More();
+    if (!ns2Scroll.on) {
+      ns2Scroll.on = true;
+      window.addEventListener("scroll", function () {
+        var on = document.body.classList.contains("ns-sc") && tab === "subs" && !$("feedView").hidden, y = window.pageYOffset || 0;
+        if (on && ns2N < ns2Gs.length && window.innerHeight + y > document.documentElement.scrollHeight - 1800) { ns2N += 6; ns2More(); }
+      }, { passive: true });
+    }
+    if (ns2Gs.slice(0, ns2N).some(function (g) { return !(chInfo[g.k] && chInfo[g.k].t); }) && cfg.key && !ns2Today.asked) {
+      ns2Today.asked = true;
+      loadInfo().then(function (got) { if (got && tab === "subs") ns2Top(); }).catch(function () {});
+    }
+  }
   function ns2Today(tb) {
     var F = ns2Fresh(), by = F.by, order = F.order;
     tb.hidden = false;
     tb.appendChild(el("p", "ns-date", new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })));
     var big = !TV && !DESK.matches;
+    if (big) { tb.textContent = ""; ns2Scroll(tb, F); return; }
     ns2At = ns2At || 0; if (ns2At >= order.length) ns2At = 0;
     var cur = big ? ns2At : 0;
     if (big) tb.textContent = "";
@@ -5540,35 +5684,6 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
     } else {
       tb.appendChild(el("p", "ns-end", F.favN ? "Nothing new from your favorites." : "Nothing new in the last three days."));
     }
-    var zone = big ? el("div", "ns-zone") : tb;
-    if (big) { zone.appendChild(el("h2", null, "Something new")); zone.appendChild(el("p", null, "Picked from what you already like.")); }
-    var ids = Object.keys(dpool && dpool.ch || {}).sort(function (a, b) { return (dpool.ch[b].s || 0) - (dpool.ch[a].s || 0); }).slice(0, 2);
-    if (ids.length && big) {
-      var need1 = []; zone.appendChild(ns2ChanCard(ids[0], load("sf_pop", {}), need1)); ns2PopFill(need1);
-    } else if (ids.length) {
-      var pc = el("section", "ns-panel"); pc.appendChild(ns2Head("New channels", "More new channels, in Discover", function () { setTab("disc"); window.scrollTo(0, 0); }));
-      ids.forEach(function (id) {
-        var c = dpool.ch[id], r = el("div", "ns-r"), tx = el("div", "tx");
-        r.appendChild(avatarEl(id, c.t, "ns-av sm"));
-        tx.appendChild(el("b", null, c.t)); if (c.why) tx.appendChild(el("small", null, "Like " + c.why)); r.appendChild(tx);
-        var f = el("a", "ns-pill", "Follow"); f.href = ns2ChanUrl(id); f.target = "_blank"; f.rel = "noopener"; f.setAttribute("aria-label", "Follow " + c.t + " on YouTube"); r.appendChild(f);
-        pc.appendChild(r);
-      });
-      zone.appendChild(pc);
-    }
-    var jl = [];
-    try { jl = jukeList().filter(function (v) { return !seen[v.id]; }).slice(0, 3); } catch (e) { logErr("ns2 juke", e && e.message || e); }
-    if (jl.length) {
-      var pm = el("section", "ns-panel"); pm.appendChild(ns2Head("New music", "More new music, in Jukebox", function () { setTab("juke"); window.scrollTo(0, 0); }));
-      jl.forEach(function (v) {
-        var r = el("div", "ns-r"), tx = el("div", "tx"), b = el("button", "ns-play"); b.type = "button"; b.innerHTML = NS_PLAY; b.setAttribute("aria-label", "Play " + v.title);
-        tx.appendChild(el("b", null, v.title)); tx.appendChild(el("small", null, artistOf(v.channel))); r.appendChild(tx);
-        b.addEventListener("click", function () { ns2Play(v); }); r.appendChild(b);
-        pm.appendChild(r);
-      });
-      zone.appendChild(pm);
-    }
-    if (big && zone.children.length > 2) tb.appendChild(zone);
     if (order.length) tb.appendChild(el("p", "ns-end", "That’s everything for today."));
     tb.appendChild(el("h2", "day", "All your subscriptions"));
     if (order.some(function (k) { return !(chInfo[k] && chInfo[k].t); }) && cfg.key && !ns2Today.asked) {
@@ -5676,10 +5791,11 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
   function ns2Top() {
     var tb = $("todayBox"), db = $("discBox"); if (!tb || !db) return;
     tb.textContent = ""; db.textContent = ""; tb.hidden = true; db.hidden = true;
+    var sc0 = $("nsScroll"); if (sc0) { sc0.textContent = ""; sc0.hidden = true; } document.body.classList.remove("ns-sc");
     if (ns2Edit) { ns2Edit = null; ns2Theme(); }
     if (LAND.matches) return;
     try {
-      if (tab === "subs" && !$("search").value.trim() && !favOnly && !qfLen) ns2Today(tb);
+      if (tab === "subs" && !$("search").value.trim() && ((!TV && !DESK.matches) || (!favOnly && !qfLen))) ns2Today(tb);
       if (tab === "disc" && !discFind && !cfg.discOld) ns2Disc(db);
     } catch (e) { logErr("ns2", e && e.message || e); tb.hidden = true; db.hidden = true; }
   }

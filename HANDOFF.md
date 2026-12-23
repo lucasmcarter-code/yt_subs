@@ -6,7 +6,8 @@ Read this first in every new chat about North Star. Update it at the end of ever
 
 - **Live app:** https://lucasmcarter-code.github.io/yt_subs/ (GitHub Pages, served from `main`).
 - **Source:** one file, `index.html` (about 490 KB). Edit it in place; never rebuild it from an older copy.
-- **Current version:** V63 (23 Dec 2026): the Today header on phones shows the whole video picture (16:9, rounded) with a soft blurred copy of it behind, and the title, Watch and Next under it. This replaced the tall cropped picture, which left empty space with some thumbnails. Jukebox gets the same framed picture and blurred backdrop (`--jkbg` on `.jk-win`). (`tools/v63/` holds the one-time patch.)
+- **Current version:** V64 (23 Dec 2026): Today on phones is one scroll of creators (`ns2Scroll`, `ns2Groups`, `ns2Group`, `ns2More`, container `#nsScroll`, body class `ns-sc` hides the old `#feed`). Top band: date, "N creators posted today", circles that jump to that creator. Then day headings (Today, Yesterday, weekday) and, per creator per day, a full width header (blurred backdrop, whole picture, channel color edge, count chip) with their other videos that day listed under it. Every channel, favorites first within a day; more load as you scroll; watched ones are dimmed. Tap the picture to play, press and hold for Keep and Nah. Next, Watch and "Next up" are gone. "Something new" and "New music" left Today (Discover and Jukebox have them). Hide watched, Under 10 min, Over 30 min and Favorites apply to the scroll; typing in Filter shows the old list. Mac and TV keep the lead and grid layout. (`tools/v64/` holds the one-time patch.)
+- **V63 (23 Dec 2026): the Today header on phones shows the whole video picture (16:9, rounded) with a soft blurred copy of it behind, and the title, Watch and Next under it. This replaced the tall cropped picture, which left empty space with some thumbnails. Jukebox gets the same framed picture and blurred backdrop (`--jkbg` on `.jk-win`). (`tools/v63/` holds the one-time patch.)
 - **V62 (23 Dec 2026): "Big picture" on phones. Today opens with one favorite's newest video filling the top, with Watch and Next (Next skips for now), bars showing which favorite you are on, colored circles that switch the picture, a "Next up" row and a darker "Something new" zone. Each channel gets a color (automatic; change it on the channel's list of new videos; stored in `cfg.chCol`). Discover cards have bigger names and a "Like X" line. Jukebox shows the video picture full width with a large title. Mac and TV keep the V61 Today layout. (`tools/v62/` holds the one-time patch.)
 - **V61 (22 Dec 2026): bottom menu pinned to the bottom edge on phones; Following is a list of rows with a favorite heart; Jukebox is flat with Keep and Nah buttons; Shorts has Keep and Nah side buttons; Today also shows on the Mac and TV. (`tools/v61/` holds the one-time patch, for reference only.)
 - **V60 (22 Dec 2026): the new design (Forest colors, Today page, press and hold, Colors setting, Discover sample videos). The owner asked for it to go live the same day, before testing on a real iPhone.
@@ -35,6 +36,9 @@ Read this first in every new chat about North Star. Update it at the end of ever
 
 - 23 Dec 2026, V63: tested in a phone-size browser with sample data, no network, no script errors: new header in day and night colors, Next, circles, press and hold; Mac size still loads the old Today layout. Not tested: Jukebox with songs (the sample songs did not load in the test), real thumbnails, the blur on a real iPhone.
 
+- 23 Dec 2026, V64: tested in a phone-size browser with sample data (12 videos), no network, no script errors: band, circle jump, day headings, headers, lists under a header, press and hold on a header and on a list row, Nah, Hide watched, Favorites chip, loading more near the bottom, Discover still fine, Mac size keeps its layout. Not tested: a long real feed (scroll speed with many blurred headers), real thumbnails, a real iPhone, TV.
+- 23 Dec 2026: the app already had a back-to-top button (`#topBtn`), so no second one was added.
+
 ## Working rules
 
 - Push to `main` only after the owner's Go for that build; Pages redeploys from `main`.
@@ -57,3 +61,4 @@ Size, estimate and actual minutes for each build. Every five rows, copy them int
 | V61 | Pinned menu, Following rows, flat Jukebox, Shorts buttons, Today on Mac and TV | Medium | 25 | 9 | Fable 5.2 |
 | V62 | Big picture: Today hero, channel colors, Discover and Jukebox restyle | Medium | 20 | 8 | Fable 5.2 |
 | V63 | Today header shows whole picture on blurred backdrop; Jukebox to match | Small | 8 | 6 | Fable 5.2 |
+| V64 | Today as a scroll of creators with headers; two blocks moved out | Medium | 14 | 9 | Fable 5.2 |

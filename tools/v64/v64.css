@@ -1,0 +1,27 @@
+
+/* ===== V64: Today is one scroll of creators ===== */
+body.ns-sc #feed, body.ns-sc #sortBtn { display: none; }
+.ns-band { margin: -2px -18px 0; padding: 12px 18px 18px; background: var(--ns-nav); border-radius: 0 0 28px 28px; }
+.ns-bh { margin: 2px 0 0; font-size: 26px; line-height: 1.12; font-weight: 800; letter-spacing: -0.02em; }
+.ns-band .ns-faces { gap: 20px; padding: 18px 18px 2px 23px; }
+.ns-band .ns-face, .ns-band .ns-face i, .ns-band .ns-av { width: 54px; height: 54px; }
+.ns-band .ns-face { height: auto; }
+.ns-band .ns-av { font-size: 20px; }
+.ns-band .ns-n { border-color: var(--ns-nav); min-width: 23px; height: 23px; font-size: 13px; }
+.ns-dayh { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; margin: 26px 0 12px; }
+.ns-cg { margin: 0 0 30px; content-visibility: auto; contain-intrinsic-size: auto 430px; }
+.ns-cg .ns-hero { padding: 20px 18px 4px; }
+.ns-cg .ns-hero::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--chc, var(--accent)); }
+.ns-cg .ns-htitle { font-size: 24px; line-height: 1.14; margin-top: 10px; -webkit-line-clamp: 3; }
+.ns-cg .ns-hinfo { margin-top: 14px; }
+.ns-hpw { position: relative; }
+.ns-hdur { position: absolute; right: 10px; bottom: 10px; background: rgba(8, 14, 13, 0.82); color: #fff; font-weight: 600; font-size: 13px; padding: 3px 9px; border-radius: 999px; }
+.ns-was .ns-hpic { opacity: 0.55; }
+.ns-was .ns-htitle { color: var(--muted); }
+.ns-cl { margin-top: 6px; border-left: 4px solid var(--chc, var(--accent)); padding-left: 12px; }
+#nsScroll .ns-cl .vid { display: grid; grid-template-columns: 128px minmax(0, 1fr); column-gap: 12px; align-items: center; margin: 12px 0 0; padding: 0; border: 0; background: none; }
+#nsScroll .ns-cl .vid > * { grid-column: 2; }
+#nsScroll .ns-cl .vid > .thumb { grid-column: 1; grid-row: 1 / 5; align-self: start; border-radius: 12px; width: 128px; aspect-ratio: 16 / 9; overflow: hidden; }
+#nsScroll .ns-cl .vid .acts { display: none; }
+#nsScroll .ns-cl .vid .title { font-size: 16px; -webkit-line-clamp: 2; }
+.ns-band .ns-fn { margin: 7px -5px 0; }
