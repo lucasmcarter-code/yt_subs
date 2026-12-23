@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KP+3WrvW4kr0Mewfy05bMjq20QUcGLBYpf+oPPJnwIQ=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.ytimg.com https://*.ggpht.com https://*.googleusercontent.com; connect-src 'self' https://www.googleapis.com/youtube/v3/ https://www.googleapis.com/drive/v3/ https://www.googleapis.com/upload/drive/v3/ https://musicbrainz.org/ws/2/ https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/ https://www.youtube.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WKCtRxIXc2rQBJN9Vljtyd6lfObex8xv8hWvEOgu3XQ=' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.ytimg.com https://*.ggpht.com https://*.googleusercontent.com; connect-src 'self' https://www.googleapis.com/youtube/v3/ https://www.googleapis.com/drive/v3/ https://www.googleapis.com/upload/drive/v3/ https://musicbrainz.org/ws/2/ https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/ https://www.youtube.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>North Star preview</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -803,6 +803,50 @@ body.tv .ns-lead { max-width: 720px; }
 body.tv .ns-grid { grid-template-columns: repeat(4, 1fr); }
 body.tv .ns-panel { max-width: 720px; margin-left: 0; }
 body.tv .f-grid { max-width: 900px; margin-left: 0; }
+
+/* ===== V62: big picture ===== */
+.ns-hero { position: relative; margin: 0 -18px; height: min(118vw, 470px); background: #000; overflow: hidden; cursor: pointer; }
+.ns-hero > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ns-scrim { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0, 0, 0, 0.5), transparent 24%), linear-gradient(to top, var(--bg) 6%, transparent 64%); }
+.ns-segs { position: absolute; left: 18px; right: 18px; top: 12px; display: flex; gap: 5px; }
+.ns-segs span { flex: 1; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.35); }
+.ns-segs .done { background: rgba(255, 255, 255, 0.8); }
+.ns-hinfo { position: absolute; left: 18px; right: 18px; bottom: 0; color: var(--ink); }
+.ns-hwho { display: flex; align-items: center; gap: 10px; }
+.ns-hwho b { font-weight: 700; }
+.ns-hwho span { color: var(--muted); }
+.ns-av.xs { width: 36px; height: 36px; font-size: 14px; flex: none; }
+.ns-htitle { margin: 12px 0 0; font-size: 32px; line-height: 1.08; font-weight: 800; letter-spacing: -0.025em; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.ns-hbtn { display: flex; gap: 10px; margin-top: 16px; }
+.ns-hbtn .ns-pill { min-height: 54px; font-size: 17px; border-radius: 27px; }
+.ns-watch { flex: 1; gap: 8px; }
+.ns-watch svg { width: 18px; height: 18px; fill: currentColor; }
+.ns-next { background: var(--surface); color: var(--ink); padding: 0 24px; }
+.ns-hmore { margin: 12px 0 0; font-size: 15px; color: var(--muted); }
+button.ns-hmore { display: block; border: 0; background: none; padding: 0; min-height: 44px; margin: 2px 0 -8px; text-decoration: underline; color: var(--ink); }
+.ns-ups { display: flex; gap: 14px; overflow-x: auto; margin: 0 -18px; padding: 12px 18px 0; scrollbar-width: none; }
+.ns-ups::-webkit-scrollbar { display: none; }
+.ns-ups .vid { flex: none; width: 236px; grid-template-columns: 1fr; align-self: flex-start; }
+.ns-ups .thumb { border-radius: 20px; }
+.ns-ups .acts { display: none; }
+.ns-ups .title { -webkit-line-clamp: 3; }
+.ns-h2 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin: 24px 0 0; }
+.ns-zone { margin: 36px -18px 0; padding: 26px 18px 28px; background: var(--ns-nav); border-radius: 34px; }
+.ns-zone > h2 { margin: 0; font-size: 30px; line-height: 1.1; font-weight: 800; letter-spacing: -0.025em; }
+.ns-zone > p { margin: 6px 0 4px; color: var(--muted); }
+.ns-zone .ns-panel { margin-left: -6px; margin-right: -6px; }
+.ns-like { display: flex; align-items: center; gap: 8px; margin: 14px 6px 0; font-size: 15px; }
+.ns-like i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.ns-chan > h3 { font-size: 30px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.08; margin-top: 4px; }
+.ns-colrow { margin-top: 26px; }
+@media (orientation: portrait), (min-height: 521px) {
+  .jk-win { display: block; padding: 0 0 18px; overflow: hidden; }
+  .jk-cv { width: 100%; }
+  .jk-cover { aspect-ratio: 16 / 9; border-radius: 0; }
+  .jk-title { font-size: 34px; font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; margin: 16px 18px 6px; }
+  .jk-meta { margin: 0 18px; }
+  .jk-empty .jk-win { padding: 18px 0; }
+}
 </style>
 </head>
 <body>
@@ -4386,7 +4430,7 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
   }
 
   // ---------- card physics: one pendulum, pushed by scrolling ----------
-  var VERSION = 61;
+  var VERSION = 62;
   // a = current angle, w = angular speed, rest = where gravity wants the card (always 0). Stepped at a fixed 60 per second.
   var ph = { a: 0, w: 0, b: 0, bv: 0, hist: [], rest: 0, y: window.scrollY || 0, t: 0, raf: 0, last: 0, acc: 0 };
   var BOB_SPRING = 0.05, BOB_DAMP = 0.90, BOB_MAX = 2, LAG = 4;
@@ -5271,7 +5315,7 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
   var NS_T = [["Forest","#12382B","#1D4B3B","#F3F1E6","#B7CEC1","#F2CB57","#26230C"],["Cobalt","#FFFFFF","#EFF1F6","#14171F","#5A6170","#2340C7","#FFFFFF"],["Graphite","#1A1B1E","#292B30","#F4F3F0","#B0B3BA","#ECE8DF","#1A1B1E"],["Marigold","#FFC83D","#FFDA78","#2C2203","#5D4906","#2C2203","#FFE7A8"],["Ocean","#0C4A66","#175D7C","#F2FAFC","#BAD9E3","#FF9F78","#3B1606"],["Plum","#3A1B48","#4F2C60","#FBF1FA","#D6BDDD","#FF94B4","#3D0E24"],["Tomato","#FFFFFF","#F6F1F0","#241513","#6B5854","#CF3522","#FFFFFF"],["Sky","#B9DCFF","#D6EBFF","#0B2342","#32527A","#0B2342","#E4F1FF"],["Midnight","#101A3A","#1C2950","#EFF3FF","#B1BEE3","#92B6FF","#0E1938"],["Rust","#8E321B","#9E4029","#FFF4EC","#FBD9C9","#FFE0B8","#451809"],["Berry","#D9F2E6","#C3E7D6","#10352A","#3C6154","#A01A59","#FFECF4"],["Stone","#E3E1DB","#F3F2EE","#25241F","#5C5950","#25241F","#F3F2EE"]];
   var NS_BG = ["#12382B","#0C4A66","#101A3A","#3A1B48","#5A1F33","#8E321B","#1A1B1E","#FFFFFF","#E3E1DB","#FFC83D","#B9DCFF","#D9F2E6"];
   var NS_AC = ["#F2CB57","#FF9F78","#FF94B4","#C9A7FF","#92B6FF","#7FDCC0","#ECE8DF","#CF3522","#A01A59","#2340C7","#1F6B4A","#1A1B1E"];
-  var ns2Edit = null, ns2Busy = false, ns2ChanOpen = null;
+  var ns2Edit = null, ns2Busy = false, ns2ChanOpen = null, ns2At = 0;
   function ns2Rgb(h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
   function ns2Hex(a) { return "#" + a.map(function (x) { var s = Math.round(x).toString(16); return s.length < 2 ? "0" + s : s; }).join(""); }
   function ns2Lum(h) { var c = ns2Rgb(h).map(function (x) { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }
@@ -5401,8 +5445,47 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
     }
     return { by: by, order: order, favN: favN };
   }
+  function ns2Col(id) {
+    var P = ["#F2CB57", "#FF9F78", "#8FE0C2", "#C9A7FF", "#92C5FF", "#FFB3C7", "#B8E986", "#FFD6A5"], m = cfg.chCol && cfg.chCol[id];
+    if (ns2Hexok(m)) return m;
+    var f = Object.keys(favCh).sort(), i = f.indexOf(id);
+    return P[(i >= 0 ? i : hash(String(id))) % P.length];
+  }
+  function ns2WhyCol(name) { for (var i = 0; i < subs.length; i++) if (subs[i].title === name) return ns2Col(subs[i].id); return "var(--accent)"; }
+  // The big picture at the top of Today: one favorite's newest video, with Watch and Next.
+  function ns2Hero(list, order, cur) {
+    var v = list[0], k = v.sid || v.chId, col = ns2Col(k), box = el("div"), h = el("div", "ns-hero"), im = el("img"), held = false, t = null;
+    im.alt = ""; im.referrerPolicy = "no-referrer"; im.decoding = "async";
+    function small() { im.onerror = null; im.onload = null; im.src = v.thumb || jkThumbBig(v.id); }
+    im.onerror = small; im.onload = function () { if (im.naturalWidth && im.naturalWidth < 400) small(); };
+    im.src = "https://i.ytimg.com/vi/" + encodeURIComponent(v.id) + "/hq720.jpg";
+    h.appendChild(im); h.appendChild(el("div", "ns-scrim"));
+    var segs = el("div", "ns-segs");
+    order.forEach(function (id, i) { var sp = el("span"); if (i === cur) sp.style.background = col; else if (i < cur) sp.className = "done"; segs.appendChild(sp); });
+    if (order.length > 1) h.appendChild(segs);
+    var info = el("div", "ns-hinfo"), who = el("div", "ns-hwho"), av = avatarEl(k, v.channel, "ns-av xs");
+    av.style.boxShadow = "0 0 0 2px var(--bg), 0 0 0 4px " + col;
+    who.appendChild(av); who.appendChild(el("b", null, v.channel)); who.appendChild(el("span", null, ago(new Date(v.at).getTime())));
+    info.appendChild(who); info.appendChild(el("h2", "ns-htitle", v.title)); h.appendChild(info);
+    var card = row(v); card.style.display = "none"; card.setAttribute("aria-hidden", "true"); card.tabIndex = -1; h.appendChild(card);
+    function hold() { held = true; ns2Hold(card, v); }
+    h.addEventListener("contextmenu", function (e) { e.preventDefault(); hold(); });
+    h.addEventListener("touchstart", function () { held = false; t = setTimeout(function () { t = null; hold(); }, 500); }, { passive: true });
+    ["touchend", "touchmove", "touchcancel"].forEach(function (n) { h.addEventListener(n, function () { if (t) { clearTimeout(t); t = null; } }, { passive: true }); });
+    h.addEventListener("click", function (e) { if (e.target === card || card.contains(e.target)) return; if (held || $("nsHold")) { held = false; return; } card.click(); });
+    box.appendChild(h);
+    var bt = el("div", "ns-hbtn"), w = el("button", "ns-pill ns-watch"), nx = el("button", "ns-pill ns-next", "Next"); w.type = "button"; nx.type = "button";
+    w.innerHTML = NS_PLAY; w.appendChild(document.createTextNode("Watch" + (v.dur ? ", " + fmtDur(v.dur) : "")));
+    w.addEventListener("click", function () { card.click(); });
+    nx.setAttribute("aria-label", "Next favorite, skip this for now");
+    nx.addEventListener("click", function () { ns2At = (cur + 1) % order.length; ns2Top(); });
+    bt.appendChild(w); if (order.length > 1) bt.appendChild(nx); box.appendChild(bt);
+    if (list.length > 1) { var all = el("button", "ns-hmore", "See all " + list.length + " new from " + v.channel); all.type = "button"; all.addEventListener("click", function () { ns2Chan(k); }); box.appendChild(all); }
+    else box.appendChild(el("p", "ns-hmore", "The only new one from " + v.channel));
+    return box;
+  }
   function ns2Card(v, cls, n) {
-    var a = row(v); a.classList.add(cls);
+    var a = row(v); a.classList.add(cls); a.style.setProperty("--chc", ns2Col(v.sid || v.chId));
     if (n > 1) { var th = a.querySelector(".thumb"); if (th) th.appendChild(el("span", "ns-many", n + " videos")); }
     return a;
   }
@@ -5417,29 +5500,49 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
     var F = ns2Fresh(), by = F.by, order = F.order;
     tb.hidden = false;
     tb.appendChild(el("p", "ns-date", new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })));
+    var big = !TV && !DESK.matches;
+    ns2At = ns2At || 0; if (ns2At >= order.length) ns2At = 0;
+    var cur = big ? ns2At : 0;
+    if (big) tb.textContent = "";
     if (order.length) {
       var faces = el("div", "ns-faces"); faces.setAttribute("aria-label", F.favN ? "Your favorites" : "Channels with new videos");
-      order.forEach(function (k) {
-        var name = by[k][0].channel, b = el("button", "ns-face"), i = el("i"); b.type = "button";
-        b.setAttribute("aria-label", name + ", " + by[k].length + " new, open");
-        i.appendChild(avatarEl(k, name, "ns-av")); i.appendChild(el("span", "ns-n", String(by[k].length))); b.appendChild(i);
+      order.forEach(function (k, idx) {
+        var name = by[k][0].channel, b = el("button", "ns-face"), i = el("i"), col = ns2Col(k), av = avatarEl(k, name, "ns-av"), nb = el("span", "ns-n", String(by[k].length)); b.type = "button";
+        b.setAttribute("aria-label", name + ", " + by[k].length + " new" + (big ? ", show" : ", open"));
+        av.style.boxShadow = "0 0 0 3px var(--bg), 0 0 0 " + (big && idx === cur ? 7 : 5) + "px " + col; nb.style.background = col; nb.style.color = "#1A1408";
+        i.appendChild(av); i.appendChild(nb); b.appendChild(i);
         b.appendChild(el("span", "ns-fn", name));
-        b.addEventListener("click", function () { ns2Chan(k); });
+        b.addEventListener("click", function () { if (big) { ns2At = idx; ns2Top(); window.scrollTo(0, 0); } else ns2Chan(k); });
         faces.appendChild(b);
       });
-      tb.appendChild(faces);
-      tb.appendChild(ns2Card(by[order[0]][0], "ns-lead", by[order[0]].length));
-      if (order.length > 1) {
-        var grid = el("div", "ns-grid");
-        order.slice(1, 5).forEach(function (k) { grid.appendChild(ns2Card(by[k][0], "ns-sm", by[k].length)); });
-        tb.appendChild(grid);
+      if (big) {
+        tb.appendChild(ns2Hero(by[order[cur]], order, cur));
+        faces.style.paddingTop = "22px"; faces.style.paddingLeft = "26px"; tb.appendChild(faces);
+        if (order.length > 1) {
+          tb.appendChild(el("h2", "ns-h2", "Next up"));
+          var ups = el("div", "ns-ups");
+          order.forEach(function (k, idx) { if (idx !== cur) ups.appendChild(ns2Card(by[k][0], "ns-up", by[k].length)); });
+          tb.appendChild(ups);
+        }
+      } else {
+        tb.appendChild(faces);
+        tb.appendChild(ns2Card(by[order[0]][0], "ns-lead", by[order[0]].length));
+        if (order.length > 1) {
+          var grid = el("div", "ns-grid");
+          order.slice(1, 5).forEach(function (k) { grid.appendChild(ns2Card(by[k][0], "ns-sm", by[k].length)); });
+          tb.appendChild(grid);
+        }
       }
       tb.appendChild(el("p", "ns-hint", "Press and hold any video to keep it or say nah." + (F.favN ? "" : " You can also make its channel a favorite there.")));
     } else {
       tb.appendChild(el("p", "ns-end", F.favN ? "Nothing new from your favorites." : "Nothing new in the last three days."));
     }
+    var zone = big ? el("div", "ns-zone") : tb;
+    if (big) { zone.appendChild(el("h2", null, "Something new")); zone.appendChild(el("p", null, "Picked from what you already like.")); }
     var ids = Object.keys(dpool && dpool.ch || {}).sort(function (a, b) { return (dpool.ch[b].s || 0) - (dpool.ch[a].s || 0); }).slice(0, 2);
-    if (ids.length) {
+    if (ids.length && big) {
+      var need1 = []; zone.appendChild(ns2ChanCard(ids[0], load("sf_pop", {}), need1)); ns2PopFill(need1);
+    } else if (ids.length) {
       var pc = el("section", "ns-panel"); pc.appendChild(ns2Head("New channels", "More new channels, in Discover", function () { setTab("disc"); window.scrollTo(0, 0); }));
       ids.forEach(function (id) {
         var c = dpool.ch[id], r = el("div", "ns-r"), tx = el("div", "tx");
@@ -5448,7 +5551,7 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
         var f = el("a", "ns-pill", "Follow"); f.href = ns2ChanUrl(id); f.target = "_blank"; f.rel = "noopener"; f.setAttribute("aria-label", "Follow " + c.t + " on YouTube"); r.appendChild(f);
         pc.appendChild(r);
       });
-      tb.appendChild(pc);
+      zone.appendChild(pc);
     }
     var jl = [];
     try { jl = jukeList().filter(function (v) { return !seen[v.id]; }).slice(0, 3); } catch (e) { logErr("ns2 juke", e && e.message || e); }
@@ -5460,8 +5563,9 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
         b.addEventListener("click", function () { ns2Play(v); }); r.appendChild(b);
         pm.appendChild(r);
       });
-      tb.appendChild(pm);
+      zone.appendChild(pm);
     }
+    if (big && zone.children.length > 2) tb.appendChild(zone);
     if (order.length) tb.appendChild(el("p", "ns-end", "That’s everything for today."));
     tb.appendChild(el("h2", "day", "All your subscriptions"));
     if (order.some(function (k) { return !(chInfo[k] && chInfo[k].t); }) && cfg.key && !ns2Today.asked) {
@@ -5487,7 +5591,15 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
     var list = el("div", "list"); l.forEach(function (v) { list.appendChild(row(v)); }); inn.appendChild(list);
     var pg = el("button", "ns-pill ns-ghost", "Open the channel page"); pg.type = "button"; pg.style.marginTop = "28px"; pg.style.background = "var(--surface)";
     pg.addEventListener("click", function () { ns2ChanOpen = null; if (o.parentNode) o.parentNode.removeChild(o); tab = "follow"; save("sf_tab", tab); openChannel(k); });
-    inn.appendChild(pg); o.appendChild(inn); document.body.appendChild(o);
+    inn.appendChild(pg);
+    var cr = el("div", "ns-colrow"); cr.appendChild(el("div", "hint", "This channel’s color")); var dots = el("div", "lk-dots");
+    ["#F2CB57", "#FF9F78", "#8FE0C2", "#C9A7FF", "#92C5FF", "#FFB3C7", "#B8E986", "#FFD6A5"].forEach(function (c, n) {
+      var d = el("button", "lk-dot"); d.type = "button"; d.style.background = c; d.setAttribute("aria-label", "Color " + (n + 1)); d.setAttribute("aria-pressed", String(ns2Col(k) === c));
+      d.addEventListener("click", function () { if (!cfg.chCol || typeof cfg.chCol !== "object") cfg.chCol = {}; cfg.chCol[k] = c; save("sf_cfg", cfg); ns2Chan(k); });
+      dots.appendChild(d);
+    });
+    dots.style.gridTemplateColumns = "repeat(8, 1fr)"; cr.appendChild(dots); inn.appendChild(cr);
+    o.appendChild(inn); document.body.appendChild(o);
   }
   // Discover: each suggested channel with its most popular video.
   function ns2PopOne(id) {
@@ -5522,39 +5634,39 @@ var rawL = rawT.toLowerCase().replace(/['\u2019.]/g, "").replace(/^\W*(the\s+)?/
     ns2Busy = true;
     var pop = load("sf_pop", {}), i = 0, got = 0;
     function next() {
-      if (i >= ids.length || i >= 6) { ns2Busy = false; if (got && tab === "disc") ns2Top(); return; }
+      if (i >= ids.length || i >= 6) { ns2Busy = false; if (got && (tab === "disc" || tab === "subs")) ns2Top(); return; }
       var id = ids[i++];
       ns2PopOne(id).then(function (v) { pop[id] = { v: v, at: Date.now() }; save("sf_pop", pop); got++; next(); },
         function (e) { logErr("ns2 pop", e && e.message || e); if (e && (e.quota || e.status === 403 || e.status === 401)) { ns2Busy = false; return; } pop[id] = { v: null, at: Date.now() }; save("sf_pop", pop); next(); });
     }
     next();
   }
+  function ns2ChanCard(id, pop, need) {
+    var c = dpool.ch[id], sec = el("section", "ns-panel ns-chan"), pv = pop[id];
+    if (pv && pv.v && pv.v.id && !hidden[pv.v.id]) {
+      var v = pv.v; v.channel = c.t; v.chId = id; v.pool = 1; v.why = c.why || ""; v.live = "none"; v.det = 1;
+      sec.appendChild(row(v));
+    } else if (pv && (Date.now() - pv.at < 7 * 864e5)) {
+      sec.appendChild(el("div", "ns-slot", pv.v ? "You said nah to their most popular video." : "Their most popular video could not be found."));
+    } else { need.push(id); sec.appendChild(el("div", "ns-slot", cfg.key ? "Finding their most popular video" : "Add an API key to see their most popular video.")); }
+    if (c.why) { var lk = el("div", "ns-like"), dot = el("i"); dot.style.background = ns2WhyCol(c.why); lk.appendChild(dot); lk.appendChild(document.createTextNode("Like " + c.why)); sec.appendChild(lk); }
+    sec.appendChild(el("h3", null, c.t));
+    sec.appendChild(el("p", null, fmtSubs(c.sc) + (c.dur ? ", videos about " + c.dur + " min" : "")));
+    var bt = el("div", "ns-btns"), f = el("a", "ns-pill", "Follow on YouTube"), n = el("button", "ns-pill ns-ghost", "Nah"); f.href = ns2ChanUrl(id); f.target = "_blank"; f.rel = "noopener"; n.type = "button";
+    n.addEventListener("click", function () {
+      poolDrop(id); render();
+      toast(c.t + " won't appear in Discover again.", "Undo", function () { delete dpool.block[id]; dpool.ch[id] = c; save("sf_pool", dpool); render(); });
+    });
+    bt.appendChild(f); bt.appendChild(n); sec.appendChild(bt);
+    return sec;
+  }
   function ns2Disc(db) {
     var ids = Object.keys(dpool && dpool.ch || {}).sort(function (a, b) { return (dpool.ch[b].s || 0) - (dpool.ch[a].s || 0); }).slice(0, 12);
     if (!ids.length) return;
     db.hidden = false;
-    var pop = load("sf_pop", {}), need = [], groups = {}, order = [];
-    ids.forEach(function (id) { var w = dpool.ch[id].why || ""; if (!groups[w]) { groups[w] = []; order.push(w); } groups[w].push(id); });
-    order.forEach(function (w) {
-      if (w) db.appendChild(el("div", "ns-because", "Because you watch " + w));
-      groups[w].forEach(function (id) {
-        var c = dpool.ch[id], sec = el("section", "ns-panel ns-chan"), pv = pop[id];
-        if (pv && pv.v && pv.v.id && !hidden[pv.v.id]) {
-          var v = pv.v; v.channel = c.t; v.chId = id; v.pool = 1; v.why = c.why || ""; v.live = "none"; v.det = 1;
-          sec.appendChild(row(v));
-        } else if (pv && (Date.now() - pv.at < 7 * 864e5)) {
-          sec.appendChild(el("div", "ns-slot", pv.v ? "You said nah to their most popular video." : "Their most popular video could not be found."));
-        } else { need.push(id); sec.appendChild(el("div", "ns-slot", cfg.key ? "Finding their most popular video" : "Add an API key to see their most popular video.")); }
-        sec.appendChild(el("h3", null, c.t));
-        sec.appendChild(el("p", null, fmtSubs(c.sc) + (c.dur ? ", videos about " + c.dur + " min" : "")));
-        var bt = el("div", "ns-btns"), f = el("a", "ns-pill", "Follow on YouTube"), n = el("button", "ns-pill ns-ghost", "Nah"); f.href = ns2ChanUrl(id); f.target = "_blank"; f.rel = "noopener"; n.type = "button";
-        n.addEventListener("click", function () {
-          poolDrop(id); render();
-          toast(c.t + " won't appear in Discover again.", "Undo", function () { delete dpool.block[id]; dpool.ch[id] = c; save("sf_pool", dpool); render(); });
-        });
-        bt.appendChild(f); bt.appendChild(n); sec.appendChild(bt); db.appendChild(sec);
-      });
-    });
+    var pop = load("sf_pop", {}), need = [];
+    db.appendChild(el("p", "ns-date", "Channels picked from what you already like."));
+    ids.forEach(function (id) { db.appendChild(ns2ChanCard(id, pop, need)); });
     db.appendChild(el("h2", "day", "Recent videos from these channels"));
     ns2PopFill(need);
   }

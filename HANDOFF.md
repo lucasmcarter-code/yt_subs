@@ -6,7 +6,8 @@ Read this first in every new chat about North Star. Update it at the end of ever
 
 - **Live app:** https://lucasmcarter-code.github.io/yt_subs/ (GitHub Pages, served from `main`).
 - **Source:** one file, `index.html` (about 490 KB). Edit it in place; never rebuild it from an older copy.
-- **Current version:** V61 (22 Dec 2026): bottom menu pinned to the bottom edge on phones; Following is a list of rows with a favorite heart; Jukebox is flat with Keep and Nah buttons; Shorts has Keep and Nah side buttons; Today also shows on the Mac and TV. (`tools/v61/` holds the one-time patch, for reference only.)
+- **Current version:** V62 (23 Dec 2026): "Big picture" on phones. Today opens with one favorite's newest video filling the top, with Watch and Next (Next skips for now), bars showing which favorite you are on, colored circles that switch the picture, a "Next up" row and a darker "Something new" zone. Each channel gets a color (automatic; change it on the channel's list of new videos; stored in `cfg.chCol`). Discover cards have bigger names and a "Like X" line. Jukebox shows the video picture full width with a large title. Mac and TV keep the V61 Today layout. (`tools/v62/` holds the one-time patch.)
+- **V61 (22 Dec 2026): bottom menu pinned to the bottom edge on phones; Following is a list of rows with a favorite heart; Jukebox is flat with Keep and Nah buttons; Shorts has Keep and Nah side buttons; Today also shows on the Mac and TV. (`tools/v61/` holds the one-time patch, for reference only.)
 - **V60 (22 Dec 2026): the new design (Forest colors, Today page, press and hold, Colors setting, Discover sample videos). The owner asked for it to go live the same day, before testing on a real iPhone.
 - **To go back:** V59 is commit `adf28dd` (`git show adf28dd:index.html`).
 - **Recent versions:** V58 Discover from a vetted channel pool, taste model learns phrases and channel traits. V57 Discover keeps English, drops test prep and lectures, established channels only. V56 favorite channels, Discover pull to refresh. V55 subscription list refreshes itself.
@@ -29,6 +30,8 @@ Read this first in every new chat about North Star. Update it at the end of ever
 
 - 22 Dec 2026, V61: tested in a browser with sample data at phone, Mac and TV sizes with no script errors: pinned menu, Following rows and heart, empty Jukebox, Shorts page, Today on Mac and TV. Not tested: Jukebox with songs in it, the Shorts player, a phone held sideways (Jukebox keeps its old look there), a real iPhone, Mac or LG TV, the TV remote on the Today page. Not done: Following is not grouped under topic headings (the topic chips still filter).
 
+- 23 Dec 2026, V62: tested in a phone-size browser with sample data, no network, no script errors: big picture, Next, circles, "See all", channel color change, press and hold on the picture, Nah, Discover cards; Mac and TV sizes still load with the old Today layout. Not tested: real thumbnails (the picture asks for `hq720.jpg` and falls back to the small thumbnail), a real touch press-and-hold on the big picture, Jukebox with songs, a real iPhone.
+
 ## Working rules
 
 - Push to `main` only after the owner's Go for that build; Pages redeploys from `main`.
@@ -49,3 +52,4 @@ Size, estimate and actual minutes for each build. Every five rows, copy them int
 | V60 preview | New design in preview.html: look, Today, press and hold, Colors, Discover sample videos | Large | 50 | 9 | Fable 5.2 |
 | V60 | Made the preview the live app | Tiny | 2 | 2 | Fable 5.2 |
 | V61 | Pinned menu, Following rows, flat Jukebox, Shorts buttons, Today on Mac and TV | Medium | 25 | 9 | Fable 5.2 |
+| V62 | Big picture: Today hero, channel colors, Discover and Jukebox restyle | Medium | 20 | 8 | Fable 5.2 |

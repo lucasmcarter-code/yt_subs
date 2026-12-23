@@ -1,0 +1,45 @@
+
+/* ===== V62: big picture ===== */
+.ns-hero { position: relative; margin: 0 -18px; height: min(118vw, 470px); background: #000; overflow: hidden; cursor: pointer; }
+.ns-hero > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ns-scrim { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0, 0, 0, 0.5), transparent 24%), linear-gradient(to top, var(--bg) 6%, transparent 64%); }
+.ns-segs { position: absolute; left: 18px; right: 18px; top: 12px; display: flex; gap: 5px; }
+.ns-segs span { flex: 1; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.35); }
+.ns-segs .done { background: rgba(255, 255, 255, 0.8); }
+.ns-hinfo { position: absolute; left: 18px; right: 18px; bottom: 0; color: var(--ink); }
+.ns-hwho { display: flex; align-items: center; gap: 10px; }
+.ns-hwho b { font-weight: 700; }
+.ns-hwho span { color: var(--muted); }
+.ns-av.xs { width: 36px; height: 36px; font-size: 14px; flex: none; }
+.ns-htitle { margin: 12px 0 0; font-size: 32px; line-height: 1.08; font-weight: 800; letter-spacing: -0.025em; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.ns-hbtn { display: flex; gap: 10px; margin-top: 16px; }
+.ns-hbtn .ns-pill { min-height: 54px; font-size: 17px; border-radius: 27px; }
+.ns-watch { flex: 1; gap: 8px; }
+.ns-watch svg { width: 18px; height: 18px; fill: currentColor; }
+.ns-next { background: var(--surface); color: var(--ink); padding: 0 24px; }
+.ns-hmore { margin: 12px 0 0; font-size: 15px; color: var(--muted); }
+button.ns-hmore { display: block; border: 0; background: none; padding: 0; min-height: 44px; margin: 2px 0 -8px; text-decoration: underline; color: var(--ink); }
+.ns-ups { display: flex; gap: 14px; overflow-x: auto; margin: 0 -18px; padding: 12px 18px 0; scrollbar-width: none; }
+.ns-ups::-webkit-scrollbar { display: none; }
+.ns-ups .vid { flex: none; width: 236px; grid-template-columns: 1fr; align-self: flex-start; }
+.ns-ups .thumb { border-radius: 20px; }
+.ns-ups .acts { display: none; }
+.ns-ups .title { -webkit-line-clamp: 3; }
+.ns-h2 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin: 24px 0 0; }
+.ns-zone { margin: 36px -18px 0; padding: 26px 18px 28px; background: var(--ns-nav); border-radius: 34px; }
+.ns-zone > h2 { margin: 0; font-size: 30px; line-height: 1.1; font-weight: 800; letter-spacing: -0.025em; }
+.ns-zone > p { margin: 6px 0 4px; color: var(--muted); }
+.ns-zone .ns-panel { margin-left: -6px; margin-right: -6px; }
+.ns-like { display: flex; align-items: center; gap: 8px; margin: 14px 6px 0; font-size: 15px; }
+.ns-like i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.ns-chan > h3 { font-size: 30px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.08; margin-top: 4px; }
+.ns-sm .sub::before, .ns-up .sub::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--chc, var(--accent)); margin-right: 6px; }
+.ns-colrow { margin-top: 26px; }
+@media (orientation: portrait), (min-height: 521px) {
+  .jk-win { display: block; padding: 0 0 18px; overflow: hidden; }
+  .jk-cv { width: 100%; }
+  .jk-cover { aspect-ratio: 16 / 9; border-radius: 0; }
+  .jk-title { font-size: 34px; font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; margin: 16px 18px 6px; }
+  .jk-meta { margin: 0 18px; }
+  .jk-empty .jk-win { padding: 18px 0; }
+}
